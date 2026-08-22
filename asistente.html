@@ -534,6 +534,9 @@
     scrollDown();
   }
 
+  // Historial de la charla: se manda a la API para que Max siga el hilo
+  const HISTORY = [];
+
   async function ask(){
     const q = input.value.trim();
     if(!q || busy) return;
@@ -548,12 +551,22 @@
       const res = await fetch('/api/diagnose', {
         method:'POST',
         headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({ question: q, printer: (function(){ try { return localStorage.getItem('xp_printer_name'); } catch(e){ return null; } })() })
+        body: JSON.stringify({
+          question: q,
+          history: HISTORY.slice(-10),
+          printer: (function(){ try { return localStorage.getItem('xp_printer_name'); } catch(e){ return null; } })()
+        })
       });
       if(!res.ok) throw new Error('bad response');
       const data = await res.json();
       typing.remove();
-      addAI(data.answer || 'No pude generar una respuesta. Probá reformular tu consulta o escribinos por WhatsApp.');
+      const answer = data.answer || 'No pude generar una respuesta. Probá reformular tu consulta o escribinos por WhatsApp.';
+      addAI(answer);
+      if(data.answer){
+        HISTORY.push({ role:'user', content:q });
+        HISTORY.push({ role:'assistant', content:answer });
+        if(HISTORY.length > 10) HISTORY.splice(0, HISTORY.length - 10);
+      }
     }catch(err){
       typing.remove();
       addAI('Ahora mismo no puedo procesar tu consulta. Escribinos por [WhatsApp](https://wa.me/5491171585143) y te ayudamos al toque.');
