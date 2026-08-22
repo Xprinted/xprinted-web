@@ -29,11 +29,28 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { question, printer } = req.body || {};
+    const { question, printer, history } = req.body || {};
     if (!question || typeof question !== 'string' || question.length > 800) {
       return res.status(400).json({ error: 'Consulta inválida' });
     }
     const printerName = (typeof printer === 'string' && printer.length < 80) ? printer : null;
+
+    // Historial de la conversación (últimos turnos), saneado antes de usarlo
+    let priorMsgs = [];
+    if (Array.isArray(history)) {
+      priorMsgs = history
+        .filter(m => m && (m.role === 'user' || m.role === 'assistant')
+                     && typeof m.content === 'string' && m.content.trim())
+        .slice(-10)
+        .map(m => ({ role: m.role, content: m.content.slice(0, 2000) }));
+      // La API exige que el primer mensaje sea del usuario y que se alternen los roles
+      while (priorMsgs.length && priorMsgs[0].role !== 'user') priorMsgs.shift();
+      const clean = [];
+      for (const m of priorMsgs) {
+        if (!clean.length || clean[clean.length - 1].role !== m.role) clean.push(m);
+      }
+      priorMsgs = (clean.length && clean[clean.length - 1].role === 'assistant') ? clean : clean.slice(0, -1);
+    }
 
     // ── Catálogo en vivo para que Max recomiende productos REALES con link ──
     // Timeout corto: si el catálogo tarda (cache frío), Max responde igual sin él.
@@ -64,7 +81,7 @@ SOBRE TU IDENTIDAD:
 
 REGLAS DE RESPUESTA:
 - Respondé en 3-6 líneas, directo y práctico. Nada de introducciones largas.
-- Si la persona NO mencionó el modelo de su impresora y el modelo cambiaría el diagnóstico o el repuesto a recomendar, pedíselo brevemente al final ("¿Qué modelo de impresora tenés? Así te digo el repuesto exacto"). Igual dale un diagnóstico general con lo que tenés.
+- Ya venís conversando con la persona: leé todo el historial antes de responder y NO le vuelvas a preguntar nada que ya te haya contado (modelo, material, síntoma, qué probó). Si ya lo sabés, seguí desde ahí.\n- Si la persona NO mencionó el modelo de su impresora y el modelo cambiaría el diagnóstico o el repuesto a recomendar, pedíselo brevemente al final ("¿Qué modelo de impresora tenés? Así te digo el repuesto exacto"). Igual dale un diagnóstico general con lo que tenés.
 - Diagnosticá el problema probable y decí QUÉ REVISAR paso a paso.
 - Si el problema se soluciona con un repuesto, mencionalo naturalmente, pero NUNCA inventes que un producto es compatible con una impresora si no estás seguro por la info de compatibilidad de abajo. Ante la duda, decí que confirmen por WhatsApp antes de comprar.
 - Si aplica, sugerí leer la guía correspondiente usando enlaces markdown a estas rutas exactas: [guía de hotends](/guias/hotends.html), [guía de nozzles](/guias/nozzles.html), [guía de camas](/guias/camas.html), [guía de termistores](/guias/termistores.html), [guía de acoples](/guias/acoples.html), [guía de ventiladores](/guias/coolers.html).
@@ -100,7 +117,7 @@ Si un producto o compatibilidad específica no está clara en esta info, no la i
         model: 'claude-sonnet-4-6',
         max_tokens: 700,
         system: systemPrompt,
-        messages: [{ role: 'user', content: question }]
+        messages: [...priorMsgs, { role: 'user', content: question }]
       })
     });
 
