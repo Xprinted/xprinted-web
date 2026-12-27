@@ -167,14 +167,19 @@ h1{font-family:var(--fb);font-weight:700;font-size:clamp(1.5rem,2.6vw,2.1rem);li
 a.vo:hover,button.vo:hover{border-color:var(--gold)}
 button.vo{cursor:pointer;font-family:var(--fb)}
 .vo.on{border:2px solid var(--gold);background:rgba(224,169,74,.1);color:#fff}
-.vo.no{color:#77777a;border-style:dashed}.vo small{font-size:.6rem;font-weight:500;color:#ff8080;margin-top:2px}
+.vo.no{color:#77777a;border-style:dashed;cursor:not-allowed;pointer-events:none}.vo small{font-size:.6rem;font-weight:500;color:#ff8080;margin-top:2px}
 .full{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:linear-gradient(90deg,rgba(0,166,80,.16),rgba(0,166,80,.04));border:1px solid rgba(0,166,80,.32);margin-bottom:20px}
 .full-tag{display:inline-flex;align-items:center;gap:3px;background:#00a650;color:#fff;font-weight:900;font-style:italic;font-size:.8rem;padding:4px 9px 4px 7px;border-radius:5px}.full-tag svg{width:12px;height:12px;fill:#fff}
 .full b{color:#5fe08c;font-size:.85rem}.full span.s{color:var(--muted);font-size:.78rem;display:block}
 .btn-ml{display:flex;align-items:center;justify-content:center;gap:9px;background:#FFE600;color:#2D3277;font-weight:800;font-size:1.02rem;padding:17px;border-radius:10px}.btn-ml img{height:20px}
 .btn-wa{display:flex;align-items:center;justify-content:center;gap:9px;border:1px solid #2a2a2c;color:var(--white);font-weight:600;font-size:.92rem;padding:14px;border-radius:10px;margin-top:10px}.btn-wa:hover{border-color:#25D366;color:#25D366}
-.trust{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px}
-.trust div{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:.76rem;color:var(--muted);line-height:1.4}.trust b{display:block;color:var(--white);font-size:.82rem;margin-bottom:2px}
+.trust{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:4px 0 18px}
+.tr{display:flex;align-items:center;gap:11px;padding:13px 12px;border-radius:12px;background:linear-gradient(145deg,#17171a,#101012);border:1px solid #26262a;transition:border-color .2s,transform .2s}
+.tr:hover{border-color:rgba(224,169,74,.55);transform:translateY(-2px)}
+.tr-i{width:38px;height:38px;border-radius:10px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:rgba(224,169,74,.12);border:1px solid rgba(224,169,74,.35);box-shadow:0 0 18px rgba(224,169,74,.12)}
+.tr-i svg{width:19px;height:19px;fill:none;stroke:#E0A94A;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tr-t{display:flex;flex-direction:column;font-size:.74rem;color:var(--muted);line-height:1.35}
+.tr-t b{color:var(--white);font-size:.84rem;font-weight:700;margin-bottom:1px}
 .sec{border-top:1px solid var(--line);padding:48px 0}
 .sec h2{font-family:var(--fd);font-weight:900;font-size:2rem;text-transform:uppercase;margin-bottom:20px}
 .ficha{display:grid;grid-template-columns:1fr 1fr;gap:0 40px}
@@ -203,15 +208,15 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
       <h1>${esc(it.title)}</h1>
       <div class="price-box">${listPrice ? `<span class="old">${money(listPrice)}</span><span class="offp">${off}% OFF</span>` : ''}<div class="price" id="pp-price">${money(price)}</div></div>
       <div class="stockline" id="pp-stock">${inStock ? (stock > 1 ? `${stock} unidades disponibles` : 'Última unidad disponible') : 'Sin stock por el momento'}</div>
-      ${variants ? `<div class="var"><div class="var-t">Elegí la variante</div><div class="var-opts">${variants.opts.map((o) => o.href && !o.current
+      ${variants ? `<div class="var"><div class="var-t">Elegí la variante</div><div class="var-opts">${variants.opts.map((o) => o.href && !o.current && o.stock > 0
         ? `<a class="vo${o.stock > 0 ? '' : ' no'}" href="${esc(o.href)}">${esc(o.label)}${o.stock > 0 ? '' : '<small>Sin stock</small>'}</a>`
         : variants.type === 'inner'
-          ? `<button type="button" class="vo${o.current ? ' on' : ''}${o.stock > 0 ? '' : ' no'}" data-vid="${esc(o.id)}">${esc(o.label)}${o.stock > 0 ? '' : '<small>Sin stock</small>'}</button>`
+          ? `<button type="button" class="vo${o.current ? ' on' : ''}${o.stock > 0 ? '' : ' no'}" data-vid="${esc(o.id)}"${o.stock > 0 ? '' : ' disabled aria-disabled="true"'}>${esc(o.label)}${o.stock > 0 ? '' : '<small>Sin stock</small>'}</button>`
           : `<span class="vo${o.current ? ' on' : ''}${o.stock > 0 ? '' : ' no'}">${esc(o.label)}${o.stock > 0 ? '' : '<small>Sin stock</small>'}</span>`).join('')}</div></div>` : ''}
       ${full ? `<div class="full"><span class="full-tag"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>FULL</span><span><b>Envío rápido</b><span class="s">Lo envía Mercado Libre</span></span></div>` : ''}
+      <div class="trust"><div class="tr"><span class="tr-i"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span><span class="tr-t"><b>Compra protegida</b>Por Mercado Libre</span></div><div class="tr"><span class="tr-i"><svg viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg></span><span class="tr-t"><b>+100.000 ventas</b>8 años vendiendo</span></div><div class="tr"><span class="tr-i"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/></svg></span><span class="tr-t"><b>MercadoLíder</b>Platinum en Mercado Libre</span></div><div class="tr"><span class="tr-i"><svg viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/></svg></span><span class="tr-t"><b>Tienda oficial</b>En Mercado Libre</span></div><div class="tr"><span class="tr-i"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><span class="tr-t"><b>Envíos Full</b>A todo el país</span></div><div class="tr"><span class="tr-i"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.6A8.5 8.5 0 1 1 21 11.5z"/></svg></span><span class="tr-t"><b>Asesoramiento gratis</b>Por WhatsApp, antes de comprar</span></div></div>
       <a class="btn-ml" id="pp-ml" href="${esc(it.permalink)}" target="_blank" rel="noopener" onclick="window.gtag&&gtag('event','click_ml',{item_id:'${esc(it.id)}'})"><img src="/assets/ml-logo.png" alt="">Ver en Mercado Libre</a>
       <a class="btn-wa" href="${esc(wa)}" target="_blank" rel="noopener">¿Dudas de compatibilidad? Consultanos por WhatsApp</a>
-      <div class="trust"><div><b>Compra protegida</b>Por Mercado Libre</div><div><b>+100.000 ventas</b>8 años vendiendo</div><div><b>MercadoLíder</b>Platinum en Mercado Libre</div><div><b>Tienda oficial</b>En Mercado Libre</div><div><b>Envíos Full</b>A todo el país</div><div><b>Asesoramiento gratis</b>Por WhatsApp, antes de comprar</div></div>
     </div>
   </div>
   ${attrs.length ? `<section class="sec"><h2>Ficha técnica</h2><div class="ficha">${attrs.map((a) => `<div><span>${esc(a.name)}</span><b>${esc(a.value_name)}</b></div>`).join('')}</div></section>` : ''}
@@ -249,7 +254,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
     var ml=document.getElementById('pp-ml'); if(PERMA) ml.href = PERMA + (PERMA.indexOf('?')<0?'?':'&') + 'variation=' + v.id;
     if(v.pics && v.pics.length){ var k=pics.indexOf(v.pics[0]); if(k>=0) show(k); }
   }
-  document.querySelectorAll('button.vo').forEach(function(b){ b.addEventListener('click',function(){ pickVar(VARS.filter(function(v){return String(v.id)===b.dataset.vid})[0]); }); });
+  document.querySelectorAll('button.vo').forEach(function(b){ b.addEventListener('click',function(){ if(b.disabled||b.classList.contains('no')) return; pickVar(VARS.filter(function(v){return String(v.id)===b.dataset.vid})[0]); }); });
   var cur=document.querySelector('button.vo.on'); if(cur) pickVar(VARS.filter(function(v){return String(v.id)===cur.dataset.vid})[0]);
   if(pics.length<2){ document.getElementById('lb-prev').style.display='none'; document.getElementById('lb-next').style.display='none'; }
 })();
