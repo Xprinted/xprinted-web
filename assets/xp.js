@@ -88,6 +88,12 @@
     fetch('/api/ml-products').then(function (r) { return r.json(); }).then(function (d) {
       var list = (d.products || []).filter(function (p) { return cfg.re.test(p.title || ''); });
       list.sort(function (a, b) { return ((b.stock > 0) - (a.stock > 0)) || ((b.sold || 0) - (a.sold || 0)); });
+      // Una sola tarjeta por producto: las variantes (0.2 / 0.4 / 0.6 mm…) se agrupan
+      var seen = {};
+      list = list.filter(function (p) {
+        var k = String(p.title || '').toLowerCase().replace(/\s*-\s*xprinted.*$/, '').replace(/\s+/g, ' ').trim();
+        if (seen[k]) return false; seen[k] = 1; return true;
+      });
       var shown = list.slice(0, 8);
       if (!shown.length) { grid.innerHTML = '<div class="xp-live-empty">Mirá todos los productos en el <a href="/catalogo.html" style="color:#E0A94A">catálogo</a>.</div>'; return; }
       grid.innerHTML = shown.map(card).join('');
