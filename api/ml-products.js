@@ -6,6 +6,13 @@ const KV_URL = process.env.KV_REST_API_URL;
 const KV_TOKEN = process.env.KV_REST_API_TOKEN;
 const SITE_ID = 'MLA'; // Argentina
 
+// Lee JSON de forma segura: si ML devuelve HTML (error/bloqueo), informa qué llamado falló.
+async function readJson(res, label) {
+  const txt = await res.text();
+  try { return JSON.parse(txt); }
+  catch { throw new Error(`${label} devolvió HTTP ${res.status} sin JSON: ${txt.slice(0, 160).replace(/\s+/g, ' ')}`); }
+}
+
 async function kvGet(key) {
   const res = await fetch(`${KV_URL}/get/${encodeURIComponent(key)}`, {
     headers: { Authorization: `Bearer ${KV_TOKEN}` }
@@ -51,7 +58,7 @@ async function getValidToken() {
     })
   });
 
-  const data = await refreshRes.json();
+  const data = await readJson(refreshRes, 'Renovación del token');
   if (!refreshRes.ok || !data.access_token) {
     throw new Error('REFRESH_FAILED');
   }
@@ -91,7 +98,7 @@ export default async function handler(req, res) {
           `https://api.mercadolibre.com/users/${sellerId}/items/search?status=${status}&limit=${PAGE}&offset=${offset}`,
           { headers: { Authorization: `Bearer ${accessToken}` } }
         );
-        const searchData = await searchRes.json();
+        const searchData = await readJson(searchRes, `Búsqueda de items (${status})`);
         if (!searchRes.ok) {
           if (status === 'paused') break; // sin pausadas no se rompe el catálogo
           return res.status(502).json({ error: 'Error al buscar items', detail: searchData });
@@ -124,7 +131,7 @@ export default async function handler(req, res) {
         `https://api.mercadolibre.com/items?ids=${chunk.join(',')}&attributes=${attributes}`,
         { headers: { Authorization: `Bearer ${accessToken}` } }
       );
-      const itemsData = await itemsRes.json();
+      const itemsData = await readJson(itemsRes, 'Detalle de items');
       if (Array.isArray(itemsData)) {
         for (const entry of itemsData) {
           if (entry.code === 200 && entry.body) {
@@ -176,7 +183,7 @@ export default async function handler(req, res) {
           { headers: { Authorization: `Bearer ${accessToken}` } }
         );
         if (!spRes.ok) return;
-        const sp = await spRes.json();
+        const sp = await readJson(spRes, 'Precio de venta');
         if (sp && typeof sp.amount === 'number') {
           p.sale_price = sp.amount;
           // Si hay promo, regular_amount trae el precio original (más alto)
