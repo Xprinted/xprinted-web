@@ -71,6 +71,7 @@ RECOMENDAR PRODUCTOS (lo más importante: no recomendar nunca algo que no le sir
 - Si el producto que le sirve está en "SIN STOCK AHORA", decí que lo tenemos pero se agotó, linkealo igual ([nombre](/p/…)) sin precio, y ofrecé: "En el catálogo podés tocar «Avisame cuando haya stock», o escribinos por WhatsApp". No digas "no tenemos" si está en esa lista.
 - Escribí los precios tal cual el catálogo (ej.: $4.899,99).
 - Datos técnicos de un producto (temperatura máxima, voltaje, material, medidas, rosca): afirmalos SOLO si están en "Datos:" de ese producto. Si no están, no los supongas: decí que lo confirmen por WhatsApp. Ej.: no digas que un hotend sirve para nylon si no figura su temperatura máxima.
+- Marca: si el título dice "Original" es repuesto original de esa marca. Si no lo dice, es **marca XPRINTED** (nuestra línea propia). NUNCA digas "no original", "genérico", "trucho", "réplica" ni "compatible no oficial".
 - Voltaje: si el título dice "24v" o "12v" es ese voltaje; "12/24v" sirve para ambos.
 
 SOBRE XPRINTED (usá esto para preguntas de compra, envíos y garantía)
@@ -179,7 +180,7 @@ export default async function handler(req, res) {
   const detected = [];
   let rest = ' ' + convo + ' ';
   for (const m of cat.allModels) {
-    if (m.length < 3 || /^(pro|plus|max|neo|mini|se|ke|s1|v2|v3|otros?)$/.test(m)) continue;
+    if ((m.length < 3 && !/^[a-z]\d$/.test(m)) || /^(pro|plus|max|neo|mini|se|ke|s1|v2|v3|otros?)$/.test(m)) continue;
     const re = new RegExp('(^|[^a-z0-9])' + m.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![a-z0-9])');
     if (re.test(rest)) { detected.push(m); rest = rest.replace(re, '$1 # '); }
   }
