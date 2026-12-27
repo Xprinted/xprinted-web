@@ -35,3 +35,33 @@
 #productos .pc-stock.in::before{background:#4ec87a;box-shadow:0 0 6px #4ec87a;}
 #productos .pc-stock.out{background:rgba(10,10,10,.6);color:#ff8080;}
 #productos .pc-stock.out::before{background:#ff6b6b;}
+
+/* Productos en vivo dentro de las guías */
+#productos .prod-grid.xg-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;background:none;border:none;}
+.xg-card{background:#121214;border:1px solid #232326;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;color:#F0F0EE;text-decoration:none;transition:transform .2s,border-color .2s,box-shadow .2s;}
+.xg-card:hover{transform:translateY(-4px);border-color:rgba(224,169,74,.55);box-shadow:0 14px 34px rgba(0,0,0,.45);}
+.xg-img{position:relative;aspect-ratio:1/1;background:#fff;display:flex;align-items:center;justify-content:center;}
+.xg-img img{width:88%;height:88%;object-fit:contain;transition:transform .3s;}
+.xg-card:hover .xg-img img{transform:scale(1.05);}
+.xg-stock{position:absolute;top:10px;left:10px;font-family:'JetBrains Mono',monospace;font-size:.56rem;font-weight:600;letter-spacing:.06em;padding:4px 9px;border-radius:100px;display:inline-flex;align-items:center;gap:5px;background:rgba(10,10,10,.7);}
+.xg-stock::before{content:'';width:5px;height:5px;border-radius:50%;}
+.xg-stock.in{color:#5fe08c}.xg-stock.in::before{background:#4ec87a;box-shadow:0 0 6px #4ec87a}
+.xg-stock.out{color:#ff8080}.xg-stock.out::before{background:#ff6b6b}
+.xg-off{position:absolute;top:10px;right:10px;background:#00a650;color:#fff;font-family:'Inter',sans-serif;font-weight:700;font-size:.68rem;padding:4px 8px;border-radius:6px;}
+.xg-body{padding:16px 16px 14px;display:flex;flex-direction:column;flex:1;}
+.xg-body h4{font-family:'Inter',sans-serif;font-weight:600;font-size:.9rem;line-height:1.35;text-transform:none;margin:0 0 6px;flex:1;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+.xg-sold{font-size:.72rem;color:#8A8A8C;margin-bottom:10px;}
+.xg-price{display:flex;flex-direction:column;gap:2px;margin-bottom:10px;}
+.xg-price b{font-family:'Inter',sans-serif;font-size:1.35rem;font-weight:700;letter-spacing:-.01em;}
+.xg-old{color:#6a6a6c;text-decoration:line-through;font-size:.78rem;}
+.xg-full{display:flex;align-items:center;gap:8px;font-size:.74rem;color:#8A8A8C;margin-bottom:12px;}
+.xg-full span{display:inline-flex;align-items:center;gap:3px;background:#00a650;color:#fff;font-weight:900;font-style:italic;font-size:.7rem;padding:3px 7px 3px 5px;border-radius:5px;}
+.xg-full svg{width:10px;height:10px;fill:#fff;}
+.xg-go{border-top:1px solid #232326;padding-top:12px;font-family:'JetBrains Mono',monospace;font-size:.7rem;color:#c8c8ca;display:flex;align-items:center;justify-content:space-between;}
+.xg-go svg{width:13px;height:13px;transition:transform .2s;}
+.xg-card:hover .xg-go{color:#E0A94A}.xg-card:hover .xg-go svg{transform:translateX(3px);}
+@media(max-width:980px){#productos .prod-grid.xg-grid{grid-template-columns:repeat(2,1fr);gap:12px}}
+
+/* Menú: con 8 secciones, pasa a menú hamburguesa antes para que no se encime */
+@media(max-width:1180px){.nav-links{display:none}.nav-burger{display:block;order:3;margin-left:12px}nav .nav-cta{margin-left:auto}}
+@media(max-width:620px){.nav-burger{margin-left:auto}}

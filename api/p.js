@@ -138,7 +138,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
       <div class="price-box">${listPrice ? `<span class="old">${money(listPrice)}</span><span class="offp">${off}% OFF</span>` : ''}<div class="price">${money(price)}</div></div>
       <div class="stockline">${inStock ? (stock > 1 ? `${stock} unidades disponibles` : 'Última unidad disponible') : 'Sin stock por el momento'}</div>
       ${full ? `<div class="full"><span class="full-tag"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>FULL</span><span><b>Envío rápido</b><span class="s">Lo envía Mercado Libre</span></span></div>` : ''}
-      <a class="btn-ml" href="${esc(it.permalink)}" target="_blank" rel="noopener" onclick="window.gtag&&gtag('event','click_ml',{item_id:'${esc(it.id)}'})"><img src="/assets/ml-logo.png" alt="">Comprar en Mercado Libre</a>
+      <a class="btn-ml" href="${esc(it.permalink)}" target="_blank" rel="noopener" onclick="window.gtag&&gtag('event','click_ml',{item_id:'${esc(it.id)}'})"><img src="/assets/ml-logo.png" alt="">Ver en Mercado Libre</a>
       <a class="btn-wa" href="${esc(wa)}" target="_blank" rel="noopener">¿Dudas de compatibilidad? Consultanos por WhatsApp</a>
       <div class="trust"><div><b>Compra protegida</b>Por Mercado Libre</div><div><b>+100.000 ventas</b>8 años vendiendo</div><div><b>Importación directa</b>Precio de importador</div></div>
     </div>

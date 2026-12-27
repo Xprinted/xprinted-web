@@ -67,16 +67,25 @@
     '/guias/acoples.html':     { re: /acople|teflon|tefl[oó]n|ptfe|racor|capricorn/i, q: 'acople' },
     '/guias/coolers.html':     { re: /cooler|ventilador|\bfan\b/i, q: 'cooler' }
   };
+  function prodPath(p) {
+    var slug = String(p.title || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/-\s*xprinted.*$/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80);
+    return '/p/' + slug + '-' + String(p.id).toLowerCase();
+  }
   function card(p) {
     var inStock = p.stock > 0;
     var price = typeof p.sale_price === 'number' ? p.sale_price : p.price;
-    var old = p.list_price && p.list_price > price ? '<span class="xp-old">' + money(p.list_price) + '</span>' : '';
-    return '<a class="prod-card" href="' + esc(p.url) + '" target="_blank" rel="noopener">' +
-      '<div class="pc-img"><img src="' + esc(p.thumbnail) + '" alt="' + esc(p.title) + '" loading="lazy" onerror="this.style.opacity=0.15;this.onerror=null;">' +
-      '<span class="pc-stock ' + (inStock ? 'in' : 'out') + '">' + (inStock ? 'STOCK' : 'AGOTADO') + '</span></div>' +
-      '<div class="pc-body"><div class="pc-cat">' + (p.full ? 'ENVÍO FULL' : 'EN MERCADO LIBRE') + '</div><h4>' + esc(p.title) + '</h4>' +
-      '<div class="pc-price">' + old + money(price) + '</div>' +
-      '<div class="pc-go">Ver en Mercado Libre <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div></div></a>';
+    var hasOff = p.list_price && p.list_price > price;
+    var off = hasOff ? Math.round((1 - price / p.list_price) * 100) : 0;
+    var sold = p.sold > 0 ? '<span class="xg-sold">' + Number(p.sold).toLocaleString('es-AR') + ' vendidos</span>' : '';
+    return '<a class="xg-card" href="' + esc(prodPath(p)) + '">' +
+      '<div class="xg-img"><img src="' + esc(p.thumbnail) + '" alt="' + esc(p.title) + '" loading="lazy" onerror="this.style.opacity=0.15;this.onerror=null;">' +
+      '<span class="xg-stock ' + (inStock ? 'in' : 'out') + '">' + (inStock ? 'STOCK' : 'AGOTADO') + '</span>' +
+      (hasOff ? '<span class="xg-off">' + off + '% OFF</span>' : '') + '</div>' +
+      '<div class="xg-body"><h4>' + esc(p.title) + '</h4>' + sold +
+      '<div class="xg-price">' + (hasOff ? '<span class="xg-old">' + money(p.list_price) + '</span>' : '') + '<b>' + money(price) + '</b></div>' +
+      (p.full ? '<div class="xg-full"><span><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>FULL</span>Envío rápido</div>' : '') +
+      '<div class="xg-go">Ver producto <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div></div></a>';
   }
   function liveGuides() {
     var cfg = GUIDES[location.pathname.replace(/\/$/, '')];
@@ -96,6 +105,7 @@
       });
       var shown = list.slice(0, 8);
       if (!shown.length) { grid.innerHTML = '<div class="xp-live-empty">Mirá todos los productos en el <a href="/catalogo.html" style="color:#E0A94A">catálogo</a>.</div>'; return; }
+      grid.classList.add('xg-grid');
       grid.innerHTML = shown.map(card).join('');
       if (list.length > shown.length) {
         var more = document.createElement('div'); more.className = 'xp-live-more';

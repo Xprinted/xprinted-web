@@ -213,18 +213,39 @@
   .pc-full-txt{display:flex;flex-direction:column;line-height:1.15;}
   .pc-full-txt b{color:#5fe08c;font-size:0.76rem;font-weight:700;}
   .pc-full-txt span{color:var(--muted);font-size:0.68rem;white-space:nowrap;}
-  .cat-faq{padding:90px 0 60px;border-top:1px solid var(--line);margin-top:70px;}
-  .cat-faq .wrap{display:grid;grid-template-columns:1fr 1.6fr;gap:60px;}
-  .cat-faq-kicker{font-family:var(--fm);font-size:0.68rem;color:var(--muted);letter-spacing:0.12em;margin-bottom:14px;}
-  .cat-faq h2{font-family:var(--fd);font-weight:900;font-size:clamp(2.2rem,4vw,3.4rem);line-height:0.95;text-transform:uppercase;}
+  .cat-faq{padding:100px 0 70px;border-top:1px solid var(--line);margin-top:70px;background:radial-gradient(ellipse at 10% 0%,rgba(224,169,74,.07),transparent 55%);}
+  .cat-faq .wrap{display:grid;grid-template-columns:.85fr 1.6fr;gap:64px;align-items:start;}
+  .cat-faq-head{position:sticky;top:110px;}
+  .cat-faq-kicker{font-family:var(--fm);font-size:0.68rem;color:var(--muted);letter-spacing:0.12em;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+  .cat-faq-kicker::before{content:'';width:5px;height:5px;background:#E0A94A;}
+  .cat-faq h2{font-family:var(--fd);font-weight:900;font-size:clamp(2.3rem,4vw,3.5rem);line-height:0.93;text-transform:uppercase;}
   .cat-faq h2 em{font-style:normal;color:#E0A94A;}
-  .faq-item{border-bottom:1px solid var(--line);}
-  .faq-q{width:100%;background:none;border:none;color:var(--white);font-family:var(--fb);font-size:1.02rem;font-weight:600;text-align:left;padding:22px 44px 22px 0;cursor:pointer;position:relative;}
-  .faq-q::after{content:'+';position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:1.5rem;font-weight:400;color:var(--muted);}
-  .faq-item.open .faq-q::after{content:'−';}
+  .cfq-lead{color:var(--muted);font-size:.95rem;line-height:1.65;margin:18px 0 26px;}
+  .cfq-help{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:6px;}
+  .cfq-help b{font-size:.98rem;}
+  .cfq-help span{color:var(--muted);font-size:.85rem;margin-bottom:10px;}
+  .cfq-wa{background:#25D366;color:#06260f;font-weight:700;font-size:.88rem;text-align:center;padding:12px;border-radius:9px;}
+  .cfq-ai{text-align:center;font-family:var(--fm);font-size:.72rem;color:#c8c8ca;padding:10px 0 2px;}
+  .cfq-ai:hover{color:#E0A94A;}
+  .fq-group{margin-bottom:34px;}
+  .fq-gt{font-family:var(--fm);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:#E0A94A;display:flex;align-items:center;gap:8px;margin-bottom:12px;}
+  .fq-gt span{color:var(--muted);border:1px solid var(--line);border-radius:100px;padding:1px 8px;font-size:.62rem;}
+  .faq-item{background:var(--bg2);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;transition:border-color .2s,background .2s;}
+  .faq-item:hover{border-color:#333336;}
+  .faq-item.open{border-color:rgba(224,169,74,.5);background:#141416;}
+  .faq-q{width:100%;background:none;border:none;color:var(--white);font-family:var(--fb);font-size:.98rem;font-weight:600;text-align:left;padding:18px 20px;cursor:pointer;display:flex;align-items:center;gap:14px;}
+  .fq-n{font-family:var(--fm);font-size:.7rem;color:var(--muted);min-width:20px;}
+  .faq-item.open .fq-n{color:#E0A94A;}
+  .fq-t{flex:1;}
+  .fq-i{width:26px;height:26px;border-radius:50%;border:1px solid #333336;position:relative;flex-shrink:0;transition:transform .25s,background .2s,border-color .2s;}
+  .fq-i::before,.fq-i::after{content:'';position:absolute;left:50%;top:50%;width:10px;height:1.5px;background:#c8c8ca;transform:translate(-50%,-50%);}
+  .fq-i::after{transform:translate(-50%,-50%) rotate(90deg);transition:transform .25s;}
+  .faq-item.open .fq-i{background:#E0A94A;border-color:#E0A94A;}
+  .faq-item.open .fq-i::before{background:#0A0A0A;}
+  .faq-item.open .fq-i::after{transform:translate(-50%,-50%) rotate(0deg);background:#0A0A0A;}
   .faq-a{max-height:0;overflow:hidden;transition:max-height .3s ease;}
-  .faq-a-inner{padding:0 44px 24px 0;color:var(--muted);line-height:1.75;font-size:0.95rem;}
-  @media(max-width:860px){.cat-faq .wrap{grid-template-columns:1fr;gap:30px;}}
+  .faq-a-inner{padding:0 24px 20px 54px;color:#a9a9ab;line-height:1.75;font-size:0.93rem;}
+  @media(max-width:900px){.cat-faq .wrap{grid-template-columns:1fr;gap:34px}.cat-faq-head{position:static}.faq-a-inner{padding:0 18px 18px 18px}}
   .pc-cat{font-family:var(--fm);font-size:0.58rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:9px;}
   .prod-card h4{font-family:var(--fb);font-weight:600;font-size:0.92rem;line-height:1.35;margin-bottom:14px;flex:1;color:#e8e8e6;
     display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
@@ -359,7 +380,7 @@
   .catalog-page{padding:40px 0 72px;}
 </style>
 
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Qué repuestos de una impresora 3D se gastan más?", "acceptedAnswer": {"@type": "Answer", "text": "Los que más se cambian son el nozzle (boquilla), el tubo de teflón (PTFE), la superficie de la cama, el termistor y la resistencia del hotend, los coolers y las correas. Son piezas que trabajan con calor, roce o movimiento constante, y su desgaste es normal con el uso."}}, {"@type": "Question", "name": "¿Conviene tener repuestos de reserva?", "acceptedAnswer": {"@type": "Answer", "text": "Sí. Tener a mano nozzles, un tramo de tubo de teflón y un termistor te evita tener la impresora parada esperando un envío. Son piezas chicas y económicas, y suelen ser las primeras en fallar."}}, {"@type": "Question", "name": "¿Cómo sé si un repuesto es compatible con mi impresora?", "acceptedAnswer": {"@type": "Answer", "text": "Cada publicación indica los modelos compatibles. También podés usar el botón «¿Qué impresora tenés?» para ver solo los repuestos de tu modelo. Si tenés dudas, escribinos por WhatsApp antes de comprar y te confirmamos cuál va."}}, {"@type": "Question", "name": "¿Qué diferencia hay entre un repuesto original y uno marca XPRINTED?", "acceptedAnswer": {"@type": "Answer", "text": "Los originales son de la marca de tu impresora (por ejemplo Creality o Bambu Lab). Los de marca XPRINTED cumplen la misma función y tienen las mismas medidas, a un precio más bajo. En cada publicación aclaramos de cuál se trata."}}, {"@type": "Question", "name": "¿Cada cuánto hay que cambiar el nozzle?", "acceptedAnswer": {"@type": "Answer", "text": "Depende de cuánto imprimas y con qué material. Un nozzle de latón se gasta mucho más rápido con filamentos abrasivos (con fibra de carbono, glow o madera); para esos conviene uno de acero endurecido. Si notás que la extrusión sale irregular o el nozzle se tapa seguido, es momento de cambiarlo."}}, {"@type": "Question", "name": "¿Qué herramientas necesito para cambiar un repuesto?", "acceptedAnswer": {"@type": "Answer", "text": "Para la mayoría alcanza con las llaves Allen y la llave para nozzle que vienen con la impresora, más una pinza. Cambiar el nozzle siempre se hace con el hotend caliente, para no dañar la rosca."}}, {"@type": "Question", "name": "¿Cómo alargo la vida útil de los repuestos?", "acceptedAnswer": {"@type": "Answer", "text": "Limpiá el nozzle y la cama con regularidad, usá la temperatura recomendada para cada filamento, guardá el filamento seco, mantené las correas bien tensas y lubricá los ejes de vez en cuando."}}, {"@type": "Question", "name": "¿Cuánto tarda en llegar mi pedido?", "acceptedAnswer": {"@type": "Answer", "text": "Todos nuestros productos están en Mercado Envíos Full, así que se despachan rápido desde los depósitos de Mercado Libre. El plazo exacto para tu zona lo ves en la publicación antes de comprar."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Cómo sé si un repuesto es compatible con mi impresora?", "acceptedAnswer": {"@type": "Answer", "text": "Cada publicación indica los modelos compatibles. También podés usar el botón «¿Qué impresora tenés?» para ver solo los repuestos de tu modelo. Si tenés dudas, escribinos por WhatsApp antes de comprar y te confirmamos cuál va."}}, {"@type": "Question", "name": "No sé qué modelo exacto de impresora tengo, ¿cómo lo averiguo?", "acceptedAnswer": {"@type": "Answer", "text": "El modelo suele estar en una etiqueta en la parte de atrás o debajo de la impresora, y también aparece en la pantalla, en el menú de información. Si no lo encontrás, mandanos una foto por WhatsApp y te ayudamos a identificarla."}}, {"@type": "Question", "name": "¿Qué diferencia hay entre un repuesto original y uno marca XPRINTED?", "acceptedAnswer": {"@type": "Answer", "text": "Los originales son de la marca de tu impresora (por ejemplo Creality o Bambu Lab). Los de marca XPRINTED cumplen la misma función y tienen las mismas medidas, a un precio más bajo. En cada publicación aclaramos de cuál se trata."}}, {"@type": "Question", "name": "¿Qué pasa si compro un repuesto que no le va a mi impresora?", "acceptedAnswer": {"@type": "Answer", "text": "Para evitarlo, te recomendamos confirmar la compatibilidad con nosotros antes de comprar. Igual, todas las compras se hacen por Mercado Libre y tienen su protección al comprador."}}, {"@type": "Question", "name": "¿Qué repuestos de una impresora 3D se gastan más?", "acceptedAnswer": {"@type": "Answer", "text": "Los que más se cambian son el nozzle (boquilla), el tubo de teflón (PTFE), la superficie de la cama, el termistor y la resistencia del hotend, los coolers y las correas. Son piezas que trabajan con calor, roce o movimiento constante, y su desgaste es normal con el uso."}}, {"@type": "Question", "name": "¿Conviene tener repuestos de reserva?", "acceptedAnswer": {"@type": "Answer", "text": "Sí. Tener a mano nozzles, un tramo de tubo de teflón y un termistor te evita tener la impresora parada esperando un envío. Son piezas chicas y económicas, y suelen ser las primeras en fallar."}}, {"@type": "Question", "name": "¿Cada cuánto hay que cambiar el nozzle?", "acceptedAnswer": {"@type": "Answer", "text": "Depende de cuánto imprimas y con qué material. Un nozzle de latón se gasta mucho más rápido con filamentos abrasivos (con fibra de carbono, glow o madera). Si notás que la extrusión sale irregular o el nozzle se tapa seguido, es momento de cambiarlo."}}, {"@type": "Question", "name": "¿Nozzle de latón o de acero endurecido?", "acceptedAnswer": {"@type": "Answer", "text": "El de latón es el estándar: transmite muy bien el calor y sirve para PLA, PETG y ABS. El de acero endurecido resiste los filamentos abrasivos, pero transmite menos el calor, así que a veces hay que subir un poco la temperatura de impresión."}}, {"@type": "Question", "name": "¿Qué diámetro de nozzle me conviene?", "acceptedAnswer": {"@type": "Answer", "text": "El de 0,4 mm es el estándar y sirve para casi todo. El de 0,2 mm da más detalle pero imprime más lento. Los de 0,6 y 0,8 mm imprimen más rápido y piezas más resistentes, con menos detalle."}}, {"@type": "Question", "name": "¿Cuándo necesito un hotend all-metal?", "acceptedAnswer": {"@type": "Answer", "text": "Cuando vas a imprimir materiales que piden más de unos 240 °C, como ABS, ASA o nylon. En los hotends con tubo de teflón hasta la boquilla, a esas temperaturas el teflón se degrada; el all-metal no tiene ese límite."}}, {"@type": "Question", "name": "¿Cómo sé si falla el termistor o la resistencia?", "acceptedAnswer": {"@type": "Answer", "text": "Si la impresora muestra temperaturas que saltan o marca errores de temperatura mínima o máxima, suele ser el termistor. Si el hotend no llega a calentar o da error de calentamiento, suele ser la resistencia o su cable."}}, {"@type": "Question", "name": "¿Qué herramientas necesito para cambiar un repuesto?", "acceptedAnswer": {"@type": "Answer", "text": "Para la mayoría alcanza con las llaves Allen y la llave para nozzle que vienen con la impresora, más una pinza. Cambiar el nozzle siempre se hace con el hotend caliente, para no dañar la rosca."}}, {"@type": "Question", "name": "¿Cómo alargo la vida útil de los repuestos?", "acceptedAnswer": {"@type": "Answer", "text": "Limpiá el nozzle y la cama con regularidad, usá la temperatura recomendada para cada filamento, guardá el filamento seco, mantené las correas bien tensas y lubricá los ejes de vez en cuando."}}, {"@type": "Question", "name": "¿Cómo compro?", "acceptedAnswer": {"@type": "Answer", "text": "Tocá el producto que necesitás y después «Ver en Mercado Libre». Todas las compras se hacen por Mercado Libre, con su protección al comprador."}}, {"@type": "Question", "name": "¿Cuánto tarda en llegar mi pedido?", "acceptedAnswer": {"@type": "Answer", "text": "Todos nuestros productos están en Mercado Envíos Full, así que se despachan rápido desde los depósitos de Mercado Libre. El plazo exacto para tu zona lo ves en la publicación antes de comprar."}}, {"@type": "Question", "name": "¿Venden por mayor?", "acceptedAnswer": {"@type": "Answer", "text": "Sí. Tenemos precios por volumen y stock dedicado para talleres, tiendas y revendedores. Completá el formulario en la sección Mayoristas y te respondemos por WhatsApp."}}]}</script>
 <link rel="stylesheet" href="/assets/xp.css">
 <script src="/assets/xp.js" defer></script>
 </head>
@@ -374,6 +395,7 @@
       <a href="/asistente.html">Asistente 3D</a>
       <a href="/comunidad.html">Comunidad</a>
       <a href="/calculadora.html">Calculadora</a>
+        <a href="/mayoristas.html">Mayoristas</a>
         <a href="/contacto.html">Contacto</a>
     </div>
     <button class="nav-burger" id="nav-burger" aria-label="Abrir menú" aria-expanded="false" aria-controls="mob-menu"><span></span><span></span><span></span></button>
@@ -387,6 +409,7 @@
   <a href="/asistente.html">Asistente 3D</a>
   <a href="/comunidad.html">Comunidad</a>
   <a href="/calculadora.html">Calculadora</a>
+  <a href="/mayoristas.html">Mayoristas</a>
   <a href="/contacto.html">Contacto</a>
   <a class="mm-ml" href="https://www.mercadolibre.com.ar/tienda/xprinted" target="_blank" rel="noopener"><img src="/assets/ml-logo.png" alt="" class="ml-ico">Ver en Mercado Libre</a>
   <a class="mm-wa" href="https://wa.me/5491171585143" target="_blank" rel="noopener">Escribinos por WhatsApp</a>
@@ -455,19 +478,37 @@
 
 <section class="cat-faq">
   <div class="wrap">
-    <div class="cat-faq-head">
+    <aside class="cat-faq-head">
       <div class="cat-faq-kicker">PREGUNTAS FRECUENTES</div>
       <h2>Lo que conviene saber<br><em>antes de comprar.</em></h2>
-    </div>
+      <p class="cfq-lead">Compatibilidad, mantenimiento y envíos: las dudas que más nos hacen, respondidas.</p>
+      <div class="cfq-help">
+        <b>¿No encontrás tu respuesta?</b>
+        <span>Te asesoramos gratis antes de comprar.</span>
+        <a class="cfq-wa" href="https://wa.me/5491171585143?text=Hola%20XPRINTED%2C%20tengo%20una%20consulta" target="_blank" rel="noopener">Escribinos por WhatsApp</a>
+        <a class="cfq-ai" href="/asistente.html">Probá el Asistente 3D →</a>
+      </div>
+    </aside>
     <div class="cat-faq-list">
-      <div class="faq-item"><button class="faq-q">¿Qué repuestos de una impresora 3D se gastan más?</button><div class="faq-a"><div class="faq-a-inner">Los que más se cambian son el nozzle (boquilla), el tubo de teflón (PTFE), la superficie de la cama, el termistor y la resistencia del hotend, los coolers y las correas. Son piezas que trabajan con calor, roce o movimiento constante, y su desgaste es normal con el uso.</div></div></div>
-      <div class="faq-item"><button class="faq-q">¿Conviene tener repuestos de reserva?</button><div class="faq-a"><div class="faq-a-inner">Sí. Tener a mano nozzles, un tramo de tubo de teflón y un termistor te evita tener la impresora parada esperando un envío. Son piezas chicas y económicas, y suelen ser las primeras en fallar.</div></div></div>
-      <div class="faq-item"><button class="faq-q">¿Cómo sé si un repuesto es compatible con mi impresora?</button><div class="faq-a"><div class="faq-a-inner">Cada publicación indica los modelos compatibles. También podés usar el botón «¿Qué impresora tenés?» para ver solo los repuestos de tu modelo. Si tenés dudas, escribinos por WhatsApp antes de comprar y te confirmamos cuál va.</div></div></div>
-      <div class="faq-item"><button class="faq-q">¿Qué diferencia hay entre un repuesto original y uno marca XPRINTED?</button><div class="faq-a"><div class="faq-a-inner">Los originales son de la marca de tu impresora (por ejemplo Creality o Bambu Lab). Los de marca XPRINTED cumplen la misma función y tienen las mismas medidas, a un precio más bajo. En cada publicación aclaramos de cuál se trata.</div></div></div>
-      <div class="faq-item"><button class="faq-q">¿Cada cuánto hay que cambiar el nozzle?</button><div class="faq-a"><div class="faq-a-inner">Depende de cuánto imprimas y con qué material. Un nozzle de latón se gasta mucho más rápido con filamentos abrasivos (con fibra de carbono, glow o madera); para esos conviene uno de acero endurecido. Si notás que la extrusión sale irregular o el nozzle se tapa seguido, es momento de cambiarlo.</div></div></div>
-      <div class="faq-item"><button class="faq-q">¿Qué herramientas necesito para cambiar un repuesto?</button><div class="faq-a"><div class="faq-a-inner">Para la mayoría alcanza con las llaves Allen y la llave para nozzle que vienen con la impresora, más una pinza. Cambiar el nozzle siempre se hace con el hotend caliente, para no dañar la rosca.</div></div></div>
-      <div class="faq-item"><button class="faq-q">¿Cómo alargo la vida útil de los repuestos?</button><div class="faq-a"><div class="faq-a-inner">Limpiá el nozzle y la cama con regularidad, usá la temperatura recomendada para cada filamento, guardá el filamento seco, mantené las correas bien tensas y lubricá los ejes de vez en cuando.</div></div></div>
-      <div class="faq-item"><button class="faq-q">¿Cuánto tarda en llegar mi pedido?</button><div class="faq-a"><div class="faq-a-inner">Todos nuestros productos están en Mercado Envíos Full, así que se despachan rápido desde los depósitos de Mercado Libre. El plazo exacto para tu zona lo ves en la publicación antes de comprar.</div></div></div>
+<div class="fq-group"><div class="fq-gt">Compatibilidad<span>4</span></div><div class="faq-item"><button class="faq-q"><span class="fq-n">01</span><span class="fq-t">¿Cómo sé si un repuesto es compatible con mi impresora?</span><span class="fq-i"></span></button><div class="faq-a"><div class="faq-a-inner">Cada publicación indica los modelos compatibles. También podés usar el botón «¿Qué impresora tenés?» para ver solo los repuestos de tu modelo. Si tenés dudas, escribinos por WhatsApp antes de comprar y te confirmamos cuál va.</div></div></div>
+<div class="faq-item"><button class="faq-q"><span class="fq-n">02</span><span class="fq-t">No sé qué modelo exacto de impresora tengo, ¿cómo lo averiguo?</span><span class="fq-i"></span></button><div class="faq-a"><div class="faq-a-inner">El modelo suele estar en una etiqueta en la parte de atrás o debajo de la impresora, y también aparece en la pantalla, en el menú de información. Si no lo encontrás, mandanos una foto por WhatsApp y te ayudamos a identificarla.</div></div></div>
+<div class="faq-item"><button class="faq-q"><span class="fq-n">03</span><span class="fq-t">¿Qué diferencia hay entre un repuesto original y uno marca XPRINTED?</span><span class="fq-i"></span></button><div class="faq-a"><div class="faq-a-inner">Los originales son de la marca de tu impresora (por ejemplo Creality o Bambu Lab). Los de marca XPRINTED cumplen la misma función y tienen las mismas medidas, a un precio más bajo. En cada publicación aclaramos de cuál se trata.</div></div></div>
+<div class="faq-item"><button class="faq-q"><span class="fq-n">04</span><span class="fq-t">¿Qué pasa si compro un repuesto que no le va a mi impresora?</span><span class="fq-i"></span></button><div class="faq-a"><div class="faq-a-inner">Para evitarlo, te recomendamos confirmar la compatibilidad con nosotros antes de comprar. Igual, todas las compras se hacen por Mercado Libre y tienen su protección al comprador.</div></div></div>
+</div>
+<div class="fq-group"><div class="fq-gt">Mantenimiento<span>9</span></div><div class="faq-item"><button class="faq-q"><span class="fq-n">05</span><span class="fq-t">¿Qué repuestos de una impresora 3D se gastan más?</span><span class="fq-i"></span></button><div class="faq-a"><div class="faq-a-inner">Los que más se cambian son el nozzle (boquilla), el tubo de teflón (PTFE), la superficie de la cama, el termistor y la resistencia del hotend, los coolers y las correas. Son piezas que trabajan con calor, roce o movimiento constante, y su desgaste es normal con el uso.</div></div></div>
+<div class="faq-item"><button class="faq-q"><span class="fq-n">06</span><span class="fq-t">¿Conviene tener repuestos de reserva?</span><span class="fq-i"></span></button><div class="faq-a"><div class="faq-a-inner">Sí. Tener a mano nozzles, un tramo de tubo de teflón y un termistor te evita tener la impresora parada esperando un envío. Son piezas chicas y económicas, y suelen ser las primeras en fallar.</div></div></div>
+<div class="faq-item"><button class="faq-q"><span class="fq-n">07</span><span class="fq-t">¿Cada cuánto hay que cambiar el nozzle?</span><span class="fq-i"></span></button><div class="faq-a"><div class="faq-a-inner">Depende de cuánto imprimas y con qué material. Un nozzle de latón se gasta mucho más rápido con filamentos abrasivos (con fibra de carbono, glow o madera). Si notás que la extrusión sale irregular o el nozzle se tapa seguido, es momento de cambiarlo.</div></div></div>
+<div class="faq-item"><button class="faq-q"><span class="fq-n">08</span><span class="fq-t">¿Nozzle de latón o de acero endurecido?</span><span class="fq-i"></span></button><div class="faq-a"><div class="faq-a-inner">El de latón es el estándar: transmite muy bien el calor y sirve para PLA, PETG y ABS. El de acero endurecido resiste los filamentos abrasivos, pero transmite menos el calor, así que a veces hay que subir un poco la temperatura de impresión.</div></div></div>
+<div class="faq-item"><button class="faq-q"><span class="fq-n">09</span><span class="fq-t">¿Qué diámetro de nozzle me conviene?</span><span class="fq-i"></span></button><div class="faq-a"><div class="faq-a-inner">El de 0,4 mm es el estándar y sirve para casi todo. El de 0,2 mm da más detalle pero imprime más lento. Los de 0,6 y 0,8 mm imprimen más rápido y piezas más resistentes, con menos detalle.</div></div></div>
+<div class="faq-item"><button class="faq-q"><span class="fq-n">10</span><span class="fq-t">¿Cuándo necesito un hotend all-metal?</span><span class="fq-i"></span></button><div class="faq-a"><div class="faq-a-inner">Cuando vas a imprimir materiales que piden más de unos 240 °C, como ABS, ASA o nylon. En los hotends con tubo de teflón hasta la boquilla, a esas temperaturas el teflón se degrada; el all-metal no tiene ese límite.</div></div></div>
+<div class="faq-item"><button class="faq-q"><span class="fq-n">11</span><span class="fq-t">¿Cómo sé si falla el termistor o la resistencia?</span><span class="fq-i"></span></button><div class="faq-a"><div class="faq-a-inner">Si la impresora muestra temperaturas que saltan o marca errores de temperatura mínima o máxima, suele ser el termistor. Si el hotend no llega a calentar o da error de calentamiento, suele ser la resistencia o su cable.</div></div></div>
+<div class="faq-item"><button class="faq-q"><span class="fq-n">12</span><span class="fq-t">¿Qué herramientas necesito para cambiar un repuesto?</span><span class="fq-i"></span></button><div class="faq-a"><div class="faq-a-inner">Para la mayoría alcanza con las llaves Allen y la llave para nozzle que vienen con la impresora, más una pinza. Cambiar el nozzle siempre se hace con el hotend caliente, para no dañar la rosca.</div></div></div>
+<div class="faq-item"><button class="faq-q"><span class="fq-n">13</span><span class="fq-t">¿Cómo alargo la vida útil de los repuestos?</span><span class="fq-i"></span></button><div class="faq-a"><div class="faq-a-inner">Limpiá el nozzle y la cama con regularidad, usá la temperatura recomendada para cada filamento, guardá el filamento seco, mantené las correas bien tensas y lubricá los ejes de vez en cuando.</div></div></div>
+</div>
+<div class="fq-group"><div class="fq-gt">Compra y envíos<span>3</span></div><div class="faq-item"><button class="faq-q"><span class="fq-n">14</span><span class="fq-t">¿Cómo compro?</span><span class="fq-i"></span></button><div class="faq-a"><div class="faq-a-inner">Tocá el producto que necesitás y después «Ver en Mercado Libre». Todas las compras se hacen por Mercado Libre, con su protección al comprador.</div></div></div>
+<div class="faq-item"><button class="faq-q"><span class="fq-n">15</span><span class="fq-t">¿Cuánto tarda en llegar mi pedido?</span><span class="fq-i"></span></button><div class="faq-a"><div class="faq-a-inner">Todos nuestros productos están en Mercado Envíos Full, así que se despachan rápido desde los depósitos de Mercado Libre. El plazo exacto para tu zona lo ves en la publicación antes de comprar.</div></div></div>
+<div class="faq-item"><button class="faq-q"><span class="fq-n">16</span><span class="fq-t">¿Venden por mayor?</span><span class="fq-i"></span></button><div class="faq-a"><div class="faq-a-inner">Sí. Tenemos precios por volumen y stock dedicado para talleres, tiendas y revendedores. Completá el formulario en la sección Mayoristas y te respondemos por WhatsApp.</div></div></div>
+</div>
     </div>
   </div>
 </section>
@@ -527,6 +568,11 @@ function countByCat(cat) {
 }
 
 // Construye una tarjeta de producto
+function prodPath(p){
+  const slug = String(p.title||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .replace(/-\s*xprinted.*$/,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,80);
+  return '/p/' + slug + '-' + String(p.id).toLowerCase();
+}
 function productCard(p) {
   const inStock = p.stock > 0;
   let priceHtml;
@@ -542,7 +588,7 @@ function productCard(p) {
     priceHtml = `<div class="pc-price">${formatPrice(p.price)}</div>`;
   }
   return `
-    <a class="prod-card" data-id="${p.id}" href="${p.url}" target="_blank" rel="noopener">
+    <a class="prod-card" data-id="${p.id}" href="${prodPath(p)}">
       <div class="pc-img">
         <img class="ml-img" data-item="${p.id}" src="${p.img}" alt="${escapeHtml(p.title)}" loading="lazy"
              onerror="this.style.opacity=0.15;this.onerror=null;">
@@ -557,7 +603,7 @@ function productCard(p) {
         ${p.full ? '<div class="pc-full"><span class="pc-full-tag"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>FULL</span><span class="pc-full-txt"><b>Envío rápido</b><span>Lo envía Mercado Libre</span></span></div>' : ''}
         ${!inStock ? '<button class="pc-wait" data-id="'+p.id+'" data-title="'+escapeHtml(p.title)+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>Avisame cuando vuelva</button>' : ''}
         <div class="pc-go">
-          Ver en Mercado Libre
+          Ver producto
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </div>
       </div>
