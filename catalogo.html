@@ -680,7 +680,7 @@ let VIEW = { cat: 'all', q: '', sort: 'rel', printer: '', brand: '' };
 // Filtro por marca (llega desde la fila "Repuestos para:" del inicio: ?marca=creality)
 const BRANDS = {
   creality:   { name: 'Creality',   re: /creality|ender|cr-?\d|\bk1\b|\bk2\b|sprite/i },
-  bambu:      { name: 'Bambu Lab',  re: /bambu|\ba1\b|\bp1[ps]\b|\bx1c?\b|h2d/i },
+  bambu:      { name: 'Bambu Lab',  re: /bambu|\ba1\b|\bp1[ps]\b|\bx1c\b|h2d/i },
   artillery:  { name: 'Artillery',  re: /artillery|sidewinder|genius|hornet/i },
   anycubic:   { name: 'Anycubic',   re: /anycubic|kobra|vyper/i },
   flashforge: { name: 'Flashforge', re: /flashforge|adventurer/i }

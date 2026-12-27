@@ -1141,7 +1141,7 @@ fetch('/api/ml-products')
       }
     });
     // "Repuestos para:" cantidad por marca
-    const BR = { creality: /creality|ender|cr-?\d|\bk1\b|\bk2\b|sprite/i, bambu: /bambu|\ba1\b|\bp1[ps]\b|\bx1c?\b|h2d/i, artillery: /artillery|sidewinder|genius|hornet/i, anycubic: /anycubic|kobra|vyper/i, flashforge: /flashforge|adventurer/i };
+    const BR = { creality: /creality|ender|cr-?\d|\bk1\b|\bk2\b|sprite/i, bambu: /bambu|\ba1\b|\bp1[ps]\b|\bx1c\b|h2d/i, artillery: /artillery|sidewinder|genius|hornet/i, anycubic: /anycubic|kobra|vyper/i, flashforge: /flashforge|adventurer/i };
     document.querySelectorAll('.br-item[data-br]').forEach(a => {
       const re = BR[a.getAttribute('data-br')]; if (!re) return;
       const n = d.products.filter(p => re.test(p.title)).length;
