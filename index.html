@@ -444,6 +444,27 @@
   .gh-head h2{font-family:var(--fd);font-weight:900;font-size:clamp(1.9rem,3.6vw,2.9rem);text-transform:uppercase;line-height:0.95;margin-bottom:14px;}
   .gh-head h2 em{font-style:normal;color:var(--gold,#E0A94A);}
   .gh-lead{color:#a8a8a6;font-size:1rem;line-height:1.7;}
+  .revs{padding:90px 0 80px;border-top:1px solid var(--line);overflow:hidden;}
+  .revs-head{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;flex-wrap:wrap;margin-bottom:38px;}
+  .revs-k{font-family:var(--fm);font-size:.68rem;letter-spacing:.12em;color:#E0A94A;margin-bottom:12px;}
+  .revs h2{font-family:var(--fd);font-weight:900;font-size:clamp(2.4rem,4.6vw,3.8rem);line-height:.92;text-transform:uppercase;}
+  .revs h2 em{font-style:normal;color:#E0A94A;}
+  .revs-head p{color:var(--muted);max-width:380px;font-size:.95rem;line-height:1.6;}
+  .revs-track{display:flex;gap:18px;width:max-content;animation:revL 70s linear infinite;padding:6px 0;}
+  .revs-track.rev2{animation:revR 80s linear infinite;margin-top:18px;}
+  .revs-track:hover{animation-play-state:paused;}
+  @keyframes revL{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+  @keyframes revR{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  @media(prefers-reduced-motion:reduce){.revs-track{animation:none;flex-wrap:wrap;width:auto;padding:0 20px}}
+  .rv{width:330px;flex-shrink:0;background:linear-gradient(145deg,#17171a,#0f0f11);border:1px solid #26262a;border-radius:16px;overflow:hidden;display:flex;transition:border-color .2s,transform .2s;color:var(--white);}
+  .rv:hover{border-color:rgba(224,169,74,.55);transform:translateY(-3px);}
+  .rv-img{width:110px;flex-shrink:0;background:#fff;position:relative;}
+  .rv-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+  .rv-b{padding:14px 15px;display:flex;flex-direction:column;gap:6px;min-width:0;}
+  .rv-st{color:#E0A94A;font-size:.82rem;letter-spacing:1px;}
+  .rv-t{font-size:.86rem;line-height:1.5;color:#dcdcda;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;}
+  .rv-p{margin-top:auto;font-family:var(--fm);font-size:.62rem;color:var(--muted);letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .rv-v{display:inline-flex;align-items:center;gap:5px;font-size:.66rem;color:#5fe08c;}
 </style>
 <link rel="stylesheet" href="/assets/xp.css">
 <script src="/assets/xp.js" defer></script>
@@ -766,6 +787,18 @@
         <a class="btn-gold" href="/mejoras.html">Ver todas las mejoras <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       </div>
     </div>
+  </section>
+
+  <section class="revs" id="opiniones">
+    <div class="wrap revs-head">
+      <div>
+        <div class="revs-k">OPINIONES REALES</div>
+        <h2>Lo que dicen<br><em>nuestros clientes.</em></h2>
+      </div>
+      <p>Opiniones de compradores reales en Mercado Libre, con las fotos que subieron ellos mismos.</p>
+    </div>
+    <div class="revs-track" id="revs-a"></div>
+    <div class="revs-track rev2" id="revs-b"></div>
   </section>
 
   <section class="steps">
@@ -1144,5 +1177,17 @@ fetch('/api/ml-products')
 
 </script>
 <script src="/assets/printer.js" defer></script>
+<script>
+(function(){
+  var a=document.getElementById('revs-a'), b=document.getElementById('revs-b'); if(!a) return;
+  var esc=function(x){return String(x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+  fetch('/assets/reviews.json').then(function(r){return r.json();}).then(function(d){
+    var L=(d.reviews||[]); if(!L.length){ document.getElementById('opiniones').style.display='none'; return; }
+    var card=function(r){ return '<a class="rv" href="/p/x-'+esc(r.item.toLowerCase())+'"><div class="rv-img"><img src="'+esc(r.foto)+'" alt="Foto de un cliente: '+esc(r.producto)+'" loading="lazy"></div><div class="rv-b"><div class="rv-st">'+'★★★★★'.slice(0,r.estrellas)+'<span style="color:#3a3a3c">'+'★★★★★'.slice(r.estrellas)+'</span></div><div class="rv-t">“'+esc(r.texto)+'”</div><div class="rv-v">✓ Compra verificada en Mercado Libre</div><div class="rv-p">'+esc(r.producto)+'</div></div></a>'; };
+    var half=Math.ceil(L.length/2), r1=L.slice(0,half), r2=L.slice(half);
+    a.innerHTML=r1.concat(r1).map(card).join(''); b.innerHTML=r2.concat(r2).map(card).join('');
+  }).catch(function(){ document.getElementById('opiniones').style.display='none'; });
+})();
+</script>
 </body>
 </html>

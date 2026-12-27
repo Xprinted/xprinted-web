@@ -85,3 +85,7 @@
 .xp-sug-send:disabled{opacity:.6;}
 .xp-sug-msg{font-size:.85rem;min-height:1.1em;}.xp-sug-msg.ok{color:#5fe08c}.xp-sug-msg.err{color:#ff8080}
 @media(max-width:620px){.xp-sug-btn{right:12px;bottom:12px;padding:10px 13px;font-size:.78rem}}
+
+/* Menú: sin saltos de línea; el botón de impresora solo en pantallas muy anchas */
+.nav-links a{white-space:nowrap}
+@media(max-width:1440px){.xpp-navbtn{display:none!important}}
