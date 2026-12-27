@@ -2,7 +2,7 @@
 import { productPath } from './_ml.js';
 import mlProducts from './ml-products.js';
 const SITE = 'https://xprinted.com.ar';
-const STATIC = ['/', '/catalogo.html', '/mejoras.html', '/guias.html', '/asistente.html', '/calculadora.html', '/comunidad.html', '/mayoristas.html', '/contacto.html', '/faq.html',
+const STATIC = ['/', '/catalogo.html', '/mejoras.html', '/guias.html', '/asistente.html', '/calculadora.html', '/comunidad.html', '/mayoristas.html', '/garantia.html', '/nosotros.html', '/contacto.html', '/faq.html',
   '/guias/hotends.html', '/guias/nozzles.html', '/guias/camas.html', '/guias/termistores.html', '/guias/acoples.html', '/guias/coolers.html', '/guias/filamentos.html'];
 
 export default async function handler(req, res) {

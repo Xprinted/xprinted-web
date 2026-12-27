@@ -75,7 +75,8 @@ async function getValidToken() {
 
 export default async function handler(req, res) {
   // Cache de 5 minutos en el borde para no golpear ML en cada visita
-  res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=600');
+  // El CDN de Vercel sirve la última copia al instante y la renueva en segundo plano (cada 10 min como máximo)
+  res.setHeader('Cache-Control', 's-maxage=600, stale-while-revalidate=604800');
 
   try {
     if (!KV_URL || !KV_TOKEN) throw new Error('KV no configurada');
@@ -261,11 +262,20 @@ export default async function handler(req, res) {
 
     // Copia liviana del catálogo en KV: la usa la página de cada producto para mostrar sus variantes
     try {
-      await kvSet('catalog_cache', { at: Date.now(), products: products.map((p) => ({ id: p.id, title: p.title, price: p.sale_price, stock: p.stock, family: p.family })) });
+      await kvSet('catalog_cache', { at: Date.now(), products: products.map((p) => ({ id: p.id, title: p.title, price: p.sale_price, list: p.list_price, stock: p.stock, family: p.family, img: p.thumbnail, full: p.full, sold: p.sold })) });
+      await kvSet('catalog_full', { at: Date.now(), products });
     } catch (e) { /* no es crítico */ }
 
     return res.status(200).json({ products, count: products.length });
   } catch (err) {
+    // Si ML falla, servimos la última copia buena guardada (así el catálogo nunca queda vacío)
+    try {
+      const snap = await kvGet('catalog_full');
+      if (snap && Array.isArray(snap.products) && snap.products.length) {
+        res.setHeader('Cache-Control', 's-maxage=60, stale-while-revalidate=600');
+        return res.status(200).json({ products: snap.products, count: snap.products.length, snapshot: snap.at });
+      }
+    } catch (e) { /* sin copia */ }
     if (err.message === 'NO_TOKEN') {
       return res.status(401).json({ error: 'No conectado con ML. Andá a /api/ml-auth para autorizar.' });
     }

@@ -62,6 +62,28 @@ const fixTxt = (t) => String(t || '').replace(/\bdiametro/gi, (m) => m[0] === 'D
 const baseKey = (t) => String(t || '').toLowerCase().replace(/\s*-\s*xprinted.*$/, '').replace(/\s+/g, ' ').trim();
 const suffix = (t) => { const m = String(t || '').match(/-\s*xprinted\s*(.*)$/i); return m ? m[1].trim() : ''; };
 
+
+// "También te puede servir": productos de la misma impresora, priorizando otras categorías (complementos)
+const PRINTER_TOK = /\b(ender[ -]?\d|mk8|cr-?10|cr-?6|k1c?|k2|a1|x1|p1[sp]?|h2d|kobra|artillery|sidewinder|genius|prusa|neo|s1|v3|v2|sprite|hi|flashforge|ad5x|elegoo|sparkx)\b/gi;
+const CAT_OF = (t) => /hotend/i.test(t) ? 'hotend' : /nozzle|boquilla|pico/i.test(t) ? 'nozzle' : /cama|base magn/i.test(t) ? 'cama'
+  : /termistor|resistencia|calefactor|calentador/i.test(t) ? 'termo' : /cooler|ventilador|fan/i.test(t) ? 'cooler'
+  : /tefl|ptfe|acople|racor/i.test(t) ? 'acople' : /extrusor|engranaje/i.test(t) ? 'extrusor' : 'otro';
+function related(it, cat) {
+  const toks = (t) => new Set((String(t).toLowerCase().match(PRINTER_TOK) || []).map((x) => x.replace(/[ -]/g, '')));
+  const mine = toks(it.title), myCat = CAT_OF(it.title), myBase = baseKey(it.title);
+  const seen = new Set();
+  return cat.filter((p) => p.id !== it.id && p.stock > 0 && baseKey(p.title) !== myBase && p.img)
+    .map((p) => {
+      const t = toks(p.title); let share = 0; t.forEach((x) => { if (mine.has(x)) share++; });
+      const score = share * 10 + (CAT_OF(p.title) !== myCat ? 4 : 0) + Math.log10((p.sold || 0) + 1);
+      return { p, score, share };
+    })
+    .filter((x) => x.share > 0 || mine.size === 0)
+    .sort((a, b) => b.score - a.score)
+    .filter((x) => { const k = baseKey(x.p.title); if (seen.has(k)) return false; seen.add(k); return true; })
+    .slice(0, 4).map((x) => x.p);
+}
+
 // Variantes: 1) variaciones dentro de la misma publicación, 2) publicaciones hermanas (misma familia o mismo título base)
 function buildVariants(it, cat) {
   if (Array.isArray(it.variations) && it.variations.length > 1) {
@@ -128,6 +150,7 @@ export default async function handler(req, res) {
     catalogCache()
   ]);
   const variants = buildVariants(it, cat);
+  const rel = related(it, cat);
   const price = sp && typeof sp.amount === 'number' ? sp.amount : it.price;
   const listPrice = sp && sp.regular_amount > price ? sp.regular_amount : null;
   const stock = it.available_quantity || 0;
@@ -219,6 +242,18 @@ h1{font-family:var(--fb);font-weight:700;font-size:clamp(1.5rem,2.6vw,2.1rem);li
 .old{color:#6a6a6c;text-decoration:line-through;font-size:1rem;margin-right:8px}.offp{background:#00a650;color:#fff;font-weight:700;font-size:.78rem;padding:3px 8px;border-radius:5px}
 .price{font-family:var(--fb);font-weight:700;font-size:2.6rem;letter-spacing:-.02em;margin-top:4px}
 .stockline{color:var(--muted);font-size:.88rem;margin-bottom:18px}
+.gar{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:12px;font-size:.84rem;color:#c8c8ca}.gar span{color:var(--gold)}
+.rel{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.rc{background:#121214;border:1px solid #232326;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;transition:transform .2s,border-color .2s}
+.rc:hover{transform:translateY(-4px);border-color:rgba(224,169,74,.55)}
+.rc-img{position:relative;aspect-ratio:1/1;background:#fff;overflow:hidden}
+.rc-img img{position:absolute;top:6%;left:6%;width:88%;height:88%;object-fit:contain}
+.rc-b{padding:14px;display:flex;flex-direction:column;gap:4px;flex:1}
+.rc-b h4{font-size:.86rem;font-weight:600;line-height:1.35;flex:1;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:6px}
+.rc-old{color:#6a6a6c;text-decoration:line-through;font-size:.76rem}.rc-b b{font-size:1.2rem}
+.rc-full{font-size:.7rem;font-weight:900;font-style:italic;color:#00a650}
+.rc-go{margin-top:8px;font-family:var(--fm);font-size:.7rem;color:#c8c8ca}.rc:hover .rc-go{color:var(--gold)}
+@media(max-width:900px){.rel{grid-template-columns:1fr 1fr}}
 .var{margin:4px 0 20px}.var-t{font-family:var(--fm);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
 .var-opts{display:flex;flex-wrap:wrap;gap:8px}
 .vo{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:72px;padding:10px 14px;border-radius:10px;border:1px solid #2e2e31;background:var(--bg2);font-weight:600;font-size:.92rem;color:var(--white);transition:border-color .15s,background .15s}
@@ -296,12 +331,14 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
       <div class="trust"><div class="tr"><span class="tr-i"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span><span class="tr-t"><b>Compra protegida</b>Por Mercado Libre</span></div><div class="tr"><span class="tr-i"><svg viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg></span><span class="tr-t"><b>+100.000 ventas</b>8 años vendiendo</span></div><div class="tr"><span class="tr-i"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/></svg></span><span class="tr-t"><b>MercadoLíder</b>Platinum en Mercado Libre</span></div><div class="tr"><span class="tr-i"><svg viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/></svg></span><span class="tr-t"><b>Tienda oficial</b>En Mercado Libre</span></div><div class="tr"><span class="tr-i"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><span class="tr-t"><b>Envíos Full</b>A todo el país</span></div><div class="tr"><span class="tr-i"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.6A8.5 8.5 0 1 1 21 11.5z"/></svg></span><span class="tr-t"><b>Asesoramiento gratis</b>Por WhatsApp, antes de comprar</span></div></div>
       <a class="btn-ml" id="pp-ml" href="${esc(it.permalink)}" target="_blank" rel="noopener" onclick="window.gtag&&gtag('event','click_ml',{item_id:'${esc(it.id)}'})"><img src="/assets/ml-logo.png" alt="">Ver en Mercado Libre</a>
       <a class="btn-wa" href="${esc(wa)}" target="_blank" rel="noopener">¿Dudas de compatibilidad? Consultanos por WhatsApp</a>
+      <a class="gar" href="/garantia.html">🛡️ 30 días de garantía · Devoluciones gratis <span>Ver garantía →</span></a>
     </div>
   </div>
   ${attrs.length ? `<section class="sec"><h2>Ficha técnica</h2><div class="ficha">${attrs.map((a) => `<div><span>${esc(a.name)}</span><b>${esc(a.value_name)}</b></div>`).join('')}</div></section>` : ''}
   ${descHtml ? `<section class="sec"><h2>Descripción</h2><div class="desc">${descHtml}</div></section>` : ''}
+  ${rel.length ? `<section class="sec"><h2>También te puede servir</h2><div class="rel">${rel.map((p) => `<a class="rc" href="${esc(productPath(p))}"><div class="rc-img"><img src="${esc(p.img)}" alt="${esc(p.title)}" loading="lazy"></div><div class="rc-b"><h4>${esc(p.title)}</h4>${p.list && p.list > p.price ? `<span class="rc-old">${money(p.list)}</span>` : ''}<b>${money(p.price)}</b>${p.full ? '<span class="rc-full">⚡ FULL</span>' : ''}<span class="rc-go">Ver producto →</span></div></a>`).join('')}</div></section>` : ''}
 </main>
-<footer><div class="wrap"><span>© XPRINTED ${new Date().getFullYear()} · Repuestos para impresoras 3D</span><span><a href="/catalogo.html">Catálogo</a> · <a href="/faq.html">Preguntas frecuentes</a> · <a href="/mayoristas.html">Mayoristas</a> · <a href="/contacto.html">Contacto</a></span></div></footer>
+<footer><div class="wrap"><span>© XPRINTED ${new Date().getFullYear()} · Repuestos para impresoras 3D</span><span><a href="/catalogo.html">Catálogo</a> · <a href="/faq.html">Preguntas frecuentes</a> · <a href="/garantia.html">Garantía y cambios</a> · <a href="/nosotros.html">Quiénes somos</a> · <a href="/mayoristas.html">Mayoristas</a> · <a href="/contacto.html">Contacto</a></span></div></footer>
 <div class="lb" id="lb" role="dialog" aria-label="Fotos del producto"><button class="lb-btn lb-close" id="lb-close" aria-label="Cerrar">✕</button><button class="lb-btn lb-prev" id="lb-prev" aria-label="Foto anterior">‹</button><img class="lb-img" id="lb-img" alt=""><button class="lb-btn lb-next" id="lb-next" aria-label="Foto siguiente">›</button><div class="lb-count" id="lb-count"></div></div>
 <script>
 (function(){var b=document.getElementById('burger'),m=document.getElementById('mmenu');if(b)b.addEventListener('click',function(){var o=m.classList.toggle('open');b.setAttribute('aria-expanded',o?'true':'false');});})();
