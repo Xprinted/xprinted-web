@@ -120,22 +120,10 @@ export default async function handler(req, res) {
     // catálogo, contadores de la home y las recomendaciones del asistente.
     const EXCLUDE = /link de pago|soic|ch341|amplificador|bluetooth|termostato|dimmer|hdmi|vga|displayport|step-?up|elevador|pickit|programador|arduino|esp32|nodemcu|starlink|zk-?pp|ne5532|tpa3116|irs2092|w3230|volt[ií]metro|usbacab|dvp16|\bplc\b|^impresora 3d/i;
 
-    // 2. Traer los detalles (precio, stock, foto) en lotes con /items?ids=
+    // 2. Traer los detalles (precio, stock, foto) de cada publicación
     const attributes = 'id,title,price,available_quantity,thumbnail,thumbnail_id,secure_thumbnail,pictures,permalink,status,sold_quantity,shipping';
-    const chunks = [];
-    for (let i = 0; i < ids.length; i += 20) chunks.push(ids.slice(i, i + 20));
-
-    let products = [];
-    for (const chunk of chunks) {
-      const itemsRes = await fetch(
-        `https://api.mercadolibre.com/items?ids=${chunk.join(',')}&attributes=${attributes}`,
-        { headers: { Authorization: `Bearer ${accessToken}` } }
-      );
-      const itemsData = await readJson(itemsRes, 'Detalle de items');
-      if (Array.isArray(itemsData)) {
-        for (const entry of itemsData) {
-          if (entry.code === 200 && entry.body) {
-            const it = entry.body;
+    // ML dio de baja el multiget /items?ids= (410 Gone): se piden de a uno, en tandas en paralelo.
+    const processItem = (it) => {
             // Imagen en la mejor calidad posible.
             let img = '';
             if (Array.isArray(it.pictures) && it.pictures.length > 0) {
@@ -152,9 +140,9 @@ export default async function handler(req, res) {
               img = (it.secure_thumbnail || it.thumbnail || '').replace('http://', 'https://');
             }
             // Pausada pero con stock = pausa manual del vendedor: no se muestra en la web.
-            if (it.status === 'paused' && it.available_quantity > 0) continue;
+            if (it.status === 'paused' && it.available_quantity > 0) return;
             // Fuera lo que no es repuesto 3D
-            if (EXCLUDE.test(it.title || '')) continue;
+            if (EXCLUDE.test(it.title || '')) return;
             products.push({
               id: it.id,
               title: it.title,
@@ -167,9 +155,22 @@ export default async function handler(req, res) {
               thumbnail: img,
               url: it.permalink
             });
-          }
-        }
-      }
+    };
+    let products = [];
+    const fetchItem = async (id) => {
+      try {
+        const r = await fetch(
+          `https://api.mercadolibre.com/items/${id}?attributes=${attributes}`,
+          { headers: { Authorization: `Bearer ${accessToken}` } }
+        );
+        if (!r.ok) return null;
+        return await readJson(r, 'Detalle de item');
+      } catch { return null; }
+    };
+    const ITEM_CONC = 25;
+    for (let i = 0; i < ids.length; i += ITEM_CONC) {
+      const items = await Promise.all(ids.slice(i, i + ITEM_CONC).map(fetchItem));
+      for (const it of items) if (it) processItem(it);
     }
 
     // 3. Para cada producto, consultar el precio REAL de venta (con promoción aplicada)
