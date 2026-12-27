@@ -2,6 +2,45 @@
 // Trae de Mercado Libre: título, precio real, stock, fotos, ficha técnica y descripción. El botón lleva a la publicación.
 import { getToken, mlGet, productPath } from './_ml.js';
 
+async function catalogCache() {
+  try {
+    const r = await fetch(`${process.env.KV_REST_API_URL}/get/catalog_cache`, { headers: { Authorization: `Bearer ${process.env.KV_REST_API_TOKEN}` } });
+    const d = await r.json();
+    return d.result ? JSON.parse(d.result).products || [] : [];
+  } catch { return []; }
+}
+const baseKey = (t) => String(t || '').toLowerCase().replace(/\s*-\s*xprinted.*$/, '').replace(/\s+/g, ' ').trim();
+const suffix = (t) => { const m = String(t || '').match(/-\s*xprinted\s*(.*)$/i); return m ? m[1].trim() : ''; };
+
+// Variantes: 1) variaciones dentro de la misma publicación, 2) publicaciones hermanas (misma familia o mismo título base)
+function buildVariants(it, cat) {
+  if (Array.isArray(it.variations) && it.variations.length > 1) {
+    const opts = it.variations.map((v) => ({
+      label: (v.attribute_combinations || []).map((a) => a.value_name).filter(Boolean).join(' · '),
+      stock: v.available_quantity || 0, current: false, href: null
+    })).filter((o) => o.label);
+    return opts.length > 1 ? { type: 'inner', opts } : null;
+  }
+  let sib = [];
+  if (it.family_name) sib = cat.filter((p) => p.family && p.family === it.family_name);
+  if (sib.length < 2) sib = cat.filter((p) => baseKey(p.title) === baseKey(it.title));
+  if (!sib.some((p) => p.id === it.id)) sib.push({ id: it.id, title: it.title, price: it.price, stock: it.available_quantity });
+  if (sib.length < 2) return null;
+  // Etiqueta = lo que cambia entre variantes (ej. "0.4mm"); se sacan las partes iguales en todas (ej. "24v")
+  const parts = sib.map((p) => suffix(p.title).split(/\s+-\s+/).map((x) => x.trim()).filter(Boolean));
+  const common = parts[0].filter((x) => parts.every((ps) => ps.includes(x)));
+  const opts = sib.map((p, k) => {
+    let label = parts[k].filter((x) => !common.includes(x)).join(' · ');
+    if (!label) label = suffix(p.title) || p.title;
+    return { label, stock: p.stock || 0, current: p.id === it.id, href: productPath(p), price: p.price };
+  });
+  const num = (l) => { const m = l.match(/(\d+[.,]?\d*)/); return m ? parseFloat(m[1].replace(',', '.')) : 0; };
+  opts.sort((a, b) => num(a.label) - num(b.label) || a.label.localeCompare(b.label));
+  // si dos variantes quedan con la misma etiqueta, no se puede distinguir: no se muestra selector
+  if (new Set(opts.map((o) => o.label)).size !== opts.length) return null;
+  return { type: 'family', opts };
+}
+
 const SITE = 'https://xprinted.com.ar';
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const money = (n) => '$' + Number(n).toLocaleString('es-AR', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
@@ -28,10 +67,12 @@ export default async function handler(req, res) {
   const canonPath = productPath({ title: it.title, id: it.id });
   if (`/p/${slug}` !== canonPath) { res.setHeader('Location', canonPath); return res.status(301).end(); }
 
-  const [desc, sp] = await Promise.all([
+  const [desc, sp, cat] = await Promise.all([
     mlGet(`/items/${id}/description`, token),
-    mlGet(`/items/${id}/sale_price?context=channel_marketplace`, token)
+    mlGet(`/items/${id}/sale_price?context=channel_marketplace`, token),
+    catalogCache()
   ]);
+  const variants = buildVariants(it, cat);
   const price = sp && typeof sp.amount === 'number' ? sp.amount : it.price;
   const listPrice = sp && sp.regular_amount > price ? sp.regular_amount : null;
   const stock = it.available_quantity || 0;
@@ -115,6 +156,12 @@ h1{font-family:var(--fb);font-weight:700;font-size:clamp(1.5rem,2.6vw,2.1rem);li
 .old{color:#6a6a6c;text-decoration:line-through;font-size:1rem;margin-right:8px}.offp{background:#00a650;color:#fff;font-weight:700;font-size:.78rem;padding:3px 8px;border-radius:5px}
 .price{font-family:var(--fb);font-weight:700;font-size:2.6rem;letter-spacing:-.02em;margin-top:4px}
 .stockline{color:var(--muted);font-size:.88rem;margin-bottom:18px}
+.var{margin:4px 0 20px}.var-t{font-family:var(--fm);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.var-opts{display:flex;flex-wrap:wrap;gap:8px}
+.vo{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:72px;padding:10px 14px;border-radius:10px;border:1px solid #2e2e31;background:var(--bg2);font-weight:600;font-size:.92rem;color:var(--white);transition:border-color .15s,background .15s}
+a.vo:hover{border-color:var(--gold)}
+.vo.on{border:2px solid var(--gold);background:rgba(224,169,74,.1);color:#fff}
+.vo.no{color:#77777a;border-style:dashed}.vo small{font-size:.6rem;font-weight:500;color:#ff8080;margin-top:2px}
 .full{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:linear-gradient(90deg,rgba(0,166,80,.16),rgba(0,166,80,.04));border:1px solid rgba(0,166,80,.32);margin-bottom:20px}
 .full-tag{display:inline-flex;align-items:center;gap:3px;background:#00a650;color:#fff;font-weight:900;font-style:italic;font-size:.8rem;padding:4px 9px 4px 7px;border-radius:5px}.full-tag svg{width:12px;height:12px;fill:#fff}
 .full b{color:#5fe08c;font-size:.85rem}.full span.s{color:var(--muted);font-size:.78rem;display:block}
@@ -150,6 +197,9 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
       <h1>${esc(it.title)}</h1>
       <div class="price-box">${listPrice ? `<span class="old">${money(listPrice)}</span><span class="offp">${off}% OFF</span>` : ''}<div class="price">${money(price)}</div></div>
       <div class="stockline">${inStock ? (stock > 1 ? `${stock} unidades disponibles` : 'Última unidad disponible') : 'Sin stock por el momento'}</div>
+      ${variants ? `<div class="var"><div class="var-t">${variants.type === 'inner' ? 'Variantes disponibles' : 'Elegí la variante'}</div><div class="var-opts">${variants.opts.map((o) => o.href && !o.current
+        ? `<a class="vo${o.stock > 0 ? '' : ' no'}" href="${esc(o.href)}">${esc(o.label)}${o.stock > 0 ? '' : '<small>Sin stock</small>'}</a>`
+        : `<span class="vo${o.current ? ' on' : ''}${o.stock > 0 ? '' : ' no'}">${esc(o.label)}${o.stock > 0 ? '' : '<small>Sin stock</small>'}</span>`).join('')}</div></div>` : ''}
       ${full ? `<div class="full"><span class="full-tag"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>FULL</span><span><b>Envío rápido</b><span class="s">Lo envía Mercado Libre</span></span></div>` : ''}
       <a class="btn-ml" href="${esc(it.permalink)}" target="_blank" rel="noopener" onclick="window.gtag&&gtag('event','click_ml',{item_id:'${esc(it.id)}'})"><img src="/assets/ml-logo.png" alt="">Ver en Mercado Libre</a>
       <a class="btn-wa" href="${esc(wa)}" target="_blank" rel="noopener">¿Dudas de compatibilidad? Consultanos por WhatsApp</a>

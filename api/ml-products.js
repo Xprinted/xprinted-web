@@ -136,7 +136,7 @@ export default async function handler(req, res) {
     const EXCLUDE = /link de pago|soic|ch341|amplificador|bluetooth|termostato|dimmer|hdmi|vga|displayport|step-?up|elevador|pickit|programador|arduino|esp32|nodemcu|starlink|zk-?pp|ne5532|tpa3116|irs2092|w3230|volt[ií]metro|usbacab|dvp16|\bplc\b|zoket|empalme|^impresora 3d/i;
 
     // 2. Traer los detalles (precio, stock, foto) de cada publicación
-    const attributes = 'id,title,price,available_quantity,thumbnail,thumbnail_id,secure_thumbnail,pictures,permalink,status,sold_quantity,shipping,listing_type_id';
+    const attributes = 'id,title,price,available_quantity,thumbnail,thumbnail_id,secure_thumbnail,pictures,permalink,status,sold_quantity,shipping,listing_type_id,family_name,user_product_id';
     // ML dio de baja el multiget /items?ids= (410 Gone): se piden de a uno, en tandas en paralelo.
     const processItem = (it) => {
             // Imagen en la mejor calidad posible.
@@ -172,7 +172,8 @@ export default async function handler(req, res) {
               reviews: 0,
               thumbnail: img,
               url: it.permalink,
-              listing_type: it.listing_type_id
+              listing_type: it.listing_type_id,
+              family: it.family_name || null
             });
     };
     let products = [];
@@ -257,6 +258,11 @@ export default async function handler(req, res) {
     for (let i = 0; i < products.length; i += CONC) {
       await Promise.all(products.slice(i, i + CONC).map(fetchReviews));
     }
+
+    // Copia liviana del catálogo en KV: la usa la página de cada producto para mostrar sus variantes
+    try {
+      await kvSet('catalog_cache', { at: Date.now(), products: products.map((p) => ({ id: p.id, title: p.title, price: p.sale_price, stock: p.stock, family: p.family })) });
+    } catch (e) { /* no es crítico */ }
 
     return res.status(200).json({ products, count: products.length });
   } catch (err) {
