@@ -152,6 +152,9 @@ export default async function handler(req, res) {
               stock: it.available_quantity,
               sold: it.sold_quantity,
               free_shipping: !!(it.shipping && it.shipping.free_shipping),
+              full: !!(it.shipping && it.shipping.logistic_type === 'fulfillment'),
+              rating: null,
+              reviews: 0,
               thumbnail: img,
               url: it.permalink,
               listing_type: it.listing_type_id
@@ -219,6 +222,26 @@ export default async function handler(req, res) {
       }
     }
     products = [...best.values()];
+
+    // 5. Valoraciones de cada publicación (puntaje promedio y cantidad de opiniones)
+    const fetchReviews = async (p) => {
+      try {
+        const r = await fetch(
+          `https://api.mercadolibre.com/reviews/item/${p.id}?limit=1`,
+          { headers: { Authorization: `Bearer ${accessToken}` } }
+        );
+        if (!r.ok) return;
+        const d = await readJson(r, 'Opiniones');
+        const total = (d.paging && d.paging.total) || 0;
+        if (total > 0 && typeof d.rating_average === 'number') {
+          p.reviews = total;
+          p.rating = Math.round(d.rating_average * 10) / 10;
+        }
+      } catch { /* sin opiniones */ }
+    };
+    for (let i = 0; i < products.length; i += CONC) {
+      await Promise.all(products.slice(i, i + CONC).map(fetchReviews));
+    }
 
     return res.status(200).json({ products, count: products.length });
   } catch (err) {
