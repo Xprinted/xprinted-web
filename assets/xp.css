@@ -65,3 +65,6 @@
 /* Menú: con 8 secciones, pasa a menú hamburguesa antes para que no se encime */
 @media(max-width:1180px){.nav-links{display:none}.nav-burger{display:block;order:3;margin-left:12px}nav .nav-cta{margin-left:auto}}
 @media(max-width:620px){.nav-burger{margin-left:auto}}
+/* Foto siempre cuadrada, aunque la imagen original sea alta o angosta */
+.xg-img{overflow:hidden;}
+.xg-img img{position:absolute;top:6%;left:6%;width:88%;height:88%;object-fit:contain;}
