@@ -91,6 +91,19 @@ nav{max-width:1200px;margin:0 auto;padding:0 40px;height:68px;display:flex;align
 .pp{display:grid;grid-template-columns:1.05fr 1fr;gap:48px;padding-bottom:60px}
 .gal-main{background:#fff;border-radius:14px;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .gal-main img{max-width:92%;max-height:92%;object-fit:contain}
+.gal-main{position:relative;cursor:zoom-in}
+.gal-zoom{position:absolute;right:12px;bottom:12px;background:rgba(10,10,10,.75);color:#fff;font-size:.72rem;font-family:var(--fm);padding:6px 10px;border-radius:100px;pointer-events:none}
+.gal-arr{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;border:none;background:rgba(10,10,10,.65);color:#fff;font-size:1.3rem;cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s}
+.gal-main:hover .gal-arr{opacity:1}.gal-arr.l{left:12px}.gal-arr.r{right:12px}
+.lb{position:fixed;inset:0;z-index:999;background:rgba(5,5,6,.94);display:none;align-items:center;justify-content:center}
+.lb.on{display:flex}
+.lb-img{width:min(86vw,84vh);height:min(86vw,84vh);background:#fff;border-radius:12px;padding:2vh;object-fit:contain;user-select:none}
+.lb-btn{position:absolute;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#fff;width:52px;height:52px;border-radius:50%;font-size:1.6rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.lb-btn:hover{background:rgba(224,169,74,.25);border-color:#E0A94A}
+.lb-prev{left:24px;top:50%;transform:translateY(-50%)}.lb-next{right:24px;top:50%;transform:translateY(-50%)}
+.lb-close{top:20px;right:24px;width:44px;height:44px;font-size:1.3rem}
+.lb-count{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);color:#c8c8ca;font-family:var(--fm);font-size:.8rem}
+@media(max-width:700px){.lb-prev{left:8px}.lb-next{right:8px}.lb-btn{width:42px;height:42px}.gal-arr{opacity:1}}
 .gal-th{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
 .gal-th button{width:66px;height:66px;background:#fff;border:2px solid transparent;border-radius:8px;cursor:pointer;padding:4px}
 .gal-th button.on{border-color:var(--gold)}.gal-th img{width:100%;height:100%;object-fit:contain}
@@ -107,7 +120,7 @@ h1{font-family:var(--fb);font-weight:700;font-size:clamp(1.5rem,2.6vw,2.1rem);li
 .full b{color:#5fe08c;font-size:.85rem}.full span.s{color:var(--muted);font-size:.78rem;display:block}
 .btn-ml{display:flex;align-items:center;justify-content:center;gap:9px;background:#FFE600;color:#2D3277;font-weight:800;font-size:1.02rem;padding:17px;border-radius:10px}.btn-ml img{height:20px}
 .btn-wa{display:flex;align-items:center;justify-content:center;gap:9px;border:1px solid #2a2a2c;color:var(--white);font-weight:600;font-size:.92rem;padding:14px;border-radius:10px;margin-top:10px}.btn-wa:hover{border-color:#25D366;color:#25D366}
-.trust{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:22px}
+.trust{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px}
 .trust div{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:.76rem;color:var(--muted);line-height:1.4}.trust b{display:block;color:var(--white);font-size:.82rem;margin-bottom:2px}
 .sec{border-top:1px solid var(--line);padding:48px 0}
 .sec h2{font-family:var(--fd);font-weight:900;font-size:2rem;text-transform:uppercase;margin-bottom:20px}
@@ -117,7 +130,7 @@ h1{font-family:var(--fb);font-weight:700;font-size:clamp(1.5rem,2.6vw,2.1rem);li
 .desc{color:#c4c4c6;font-size:.95rem;line-height:1.75;max-width:860px}.desc hr{border:none;border-top:1px solid var(--line);margin:14px 0}
 footer{border-top:1px solid var(--line);padding:30px 0;color:#555;font-family:var(--fm);font-size:.68rem}
 footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}footer a:hover{color:var(--white)}
-@media(max-width:900px){nav{padding:0 20px}.nav-links{display:none}.wrap{padding:0 20px}.pp{grid-template-columns:1fr;gap:26px}.ficha{grid-template-columns:1fr}.trust{grid-template-columns:1fr}}
+@media(max-width:900px){nav{padding:0 20px}.nav-links{display:none}.wrap{padding:0 20px}.pp{grid-template-columns:1fr;gap:26px}.ficha{grid-template-columns:1fr}.trust{grid-template-columns:1fr 1fr}}
 </style></head>
 <body>
 <header><nav>
@@ -129,7 +142,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
   <div class="crumbs"><a href="/">Inicio</a> / <a href="/catalogo.html">Catálogo</a> / ${esc(it.id)}</div>
   <div class="pp">
     <div>
-      <div class="gal-main"><img id="gal-img" src="${esc(pics[0] || '')}" alt="${esc(it.title)}"></div>
+      <div class="gal-main" id="gal-main" title="Tocá para ver en grande"><img id="gal-img" src="${esc(pics[0] || '')}" alt="${esc(it.title)}"></div>
       ${pics.length > 1 ? `<div class="gal-th">${pics.map((p, i) => `<button class="${i ? '' : 'on'}" data-src="${esc(p)}" aria-label="Foto ${i + 1}"><img src="${esc(p)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
     </div>
     <div>
@@ -140,14 +153,36 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
       ${full ? `<div class="full"><span class="full-tag"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>FULL</span><span><b>Envío rápido</b><span class="s">Lo envía Mercado Libre</span></span></div>` : ''}
       <a class="btn-ml" href="${esc(it.permalink)}" target="_blank" rel="noopener" onclick="window.gtag&&gtag('event','click_ml',{item_id:'${esc(it.id)}'})"><img src="/assets/ml-logo.png" alt="">Ver en Mercado Libre</a>
       <a class="btn-wa" href="${esc(wa)}" target="_blank" rel="noopener">¿Dudas de compatibilidad? Consultanos por WhatsApp</a>
-      <div class="trust"><div><b>Compra protegida</b>Por Mercado Libre</div><div><b>+100.000 ventas</b>8 años vendiendo</div><div><b>Importación directa</b>Precio de importador</div></div>
+      <div class="trust"><div><b>Compra protegida</b>Por Mercado Libre</div><div><b>+100.000 ventas</b>8 años vendiendo</div><div><b>MercadoLíder</b>Platinum en Mercado Libre</div><div><b>Tienda oficial</b>En Mercado Libre</div><div><b>Envíos Full</b>A todo el país</div><div><b>Asesoramiento gratis</b>Por WhatsApp, antes de comprar</div></div>
     </div>
   </div>
   ${attrs.length ? `<section class="sec"><h2>Ficha técnica</h2><div class="ficha">${attrs.map((a) => `<div><span>${esc(a.name)}</span><b>${esc(a.value_name)}</b></div>`).join('')}</div></section>` : ''}
   ${descHtml ? `<section class="sec"><h2>Descripción</h2><div class="desc">${descHtml}</div></section>` : ''}
 </main>
 <footer><div class="wrap"><span>© XPRINTED ${new Date().getFullYear()} · Repuestos para impresoras 3D</span><span><a href="/catalogo.html">Catálogo</a> · <a href="/faq.html">Preguntas frecuentes</a> · <a href="/mayoristas.html">Mayoristas</a> · <a href="/contacto.html">Contacto</a></span></div></footer>
-<script>document.querySelectorAll('.gal-th button').forEach(function(b){b.addEventListener('click',function(){document.getElementById('gal-img').src=b.dataset.src;document.querySelectorAll('.gal-th button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');});});</script>
+<div class="lb" id="lb" role="dialog" aria-label="Fotos del producto"><button class="lb-btn lb-close" id="lb-close" aria-label="Cerrar">✕</button><button class="lb-btn lb-prev" id="lb-prev" aria-label="Foto anterior">‹</button><img class="lb-img" id="lb-img" alt=""><button class="lb-btn lb-next" id="lb-next" aria-label="Foto siguiente">›</button><div class="lb-count" id="lb-count"></div></div>
+<script>
+(function(){
+  var pics=${JSON.stringify(pics).replace(/</g,'\\u003c')}, i=0;
+  var main=document.getElementById('gal-main'), mimg=document.getElementById('gal-img'), th=document.querySelectorAll('.gal-th button');
+  var lb=document.getElementById('lb'), limg=document.getElementById('lb-img'), cnt=document.getElementById('lb-count');
+  function show(n){ if(!pics.length) return; i=(n+pics.length)%pics.length; mimg.src=pics[i]; th.forEach(function(b,k){b.classList.toggle('on',k===i)}); if(lb.classList.contains('on')){limg.src=pics[i]; cnt.textContent=(i+1)+' / '+pics.length;} }
+  function open(){ lb.classList.add('on'); document.body.style.overflow='hidden'; show(i); }
+  function close(){ lb.classList.remove('on'); document.body.style.overflow=''; }
+  th.forEach(function(b,k){ b.addEventListener('click',function(){ show(k); }); });
+  if(pics.length>1){ ['l','r'].forEach(function(d){ var a=document.createElement('button'); a.className='gal-arr '+d; a.setAttribute('aria-label',d==='l'?'Foto anterior':'Foto siguiente'); a.textContent=d==='l'?'‹':'›'; a.addEventListener('click',function(e){ e.stopPropagation(); show(i+(d==='l'?-1:1)); }); main.appendChild(a); }); }
+  var z=document.createElement('span'); z.className='gal-zoom'; z.textContent='🔍 Ver en grande'; main.appendChild(z);
+  main.addEventListener('click',open);
+  document.getElementById('lb-close').addEventListener('click',close);
+  document.getElementById('lb-prev').addEventListener('click',function(e){e.stopPropagation();show(i-1)});
+  document.getElementById('lb-next').addEventListener('click',function(e){e.stopPropagation();show(i+1)});
+  lb.addEventListener('click',function(e){ if(e.target===lb) close(); });
+  document.addEventListener('keydown',function(e){ if(!lb.classList.contains('on')) return; if(e.key==='Escape') close(); if(e.key==='ArrowLeft') show(i-1); if(e.key==='ArrowRight') show(i+1); });
+  var x0=null; lb.addEventListener('touchstart',function(e){x0=e.touches[0].clientX},{passive:true});
+  lb.addEventListener('touchend',function(e){ if(x0===null) return; var dx=e.changedTouches[0].clientX-x0; if(Math.abs(dx)>40) show(i+(dx<0?1:-1)); x0=null; });
+  if(pics.length<2){ document.getElementById('lb-prev').style.display='none'; document.getElementById('lb-next').style.display='none'; }
+})();
+</script>
 </body></html>`;
 
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
