@@ -39,7 +39,7 @@ export default async function handler(req, res) {
   const full = it.shipping && it.shipping.logistic_type === 'fulfillment';
   const pics = (it.pictures || []).map((p) => p.id ? `https://http2.mlstatic.com/D_NQ_NP_2X_${p.id}-O.webp` : (p.secure_url || p.url)).filter(Boolean).slice(0, 10);
   if (!pics.length && it.thumbnail) pics.push(it.thumbnail.replace('http://', 'https://'));
-  const attrs = (it.attributes || []).filter((a) => a.value_name && !SKIP_ATTR.test(a.id || '')).slice(0, 24);
+  const attrs = (it.attributes || []).filter((a) => a.value_name && !SKIP_ATTR.test(a.id || '') && !/\bIVA\b|impuesto|tax/i.test((a.name || '') + ' ' + (a.id || ''))).slice(0, 24);
   const brand = ((it.attributes || []).find((a) => a.id === 'BRAND') || {}).value_name || 'XPRINTED';
   const descTxt = (desc && desc.plain_text) ? desc.plain_text.trim() : '';
   const descHtml = descTxt ? esc(descTxt).replace(/\r/g, '').replace(/\n*^-{10,}$\n*/gm, '<hr>').replace(/^(<hr>)+|(<hr>)+$/g, '').replace(/\n{3,}/g, '\n\n').replace(/\n/g, '<br>') : '';
