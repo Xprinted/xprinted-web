@@ -9,6 +9,56 @@ async function catalogCache() {
     return d.result ? JSON.parse(d.result).products || [] : [];
   } catch { return []; }
 }
+
+// Descripción de ML → bloques ordenados (título, lista, chips de compatibilidad, avisos y datos técnicos)
+function renderDesc(txt) {
+  if (!txt) return '';
+  const blocks = txt.replace(/\r/g, '').split(/^\s*-{10,}\s*$/m).map((b) => b.trim()).filter(Boolean);
+  const out = [];
+  for (const b of blocks) {
+    if (/^somos xprinted/i.test(b)) continue; // bloque de marca: ya está en las ventajas
+    const ls = b.split('\n').map((l) => l.trim()).filter(Boolean);
+    let title = '', body = [];
+    const t0 = ls[0].replace(/^-\s*/, '');
+    if (/:$/.test(t0) && t0.length < 40) { title = t0.replace(/:$/, ''); body = ls.slice(1); }
+    else body = ls;
+    let html = '';
+    const notes = [], specs = [], items = [], paras = [];
+    for (const l of body) {
+      const clean = l.replace(/^-\s*/, '');
+      if (/^\(.*\)$/.test(l)) { notes.push(clean.replace(/^\(|\)$/g, '')); continue; }
+      const kv = clean.match(/^([^:]{2,40}):\s*(.+)$/);
+      if (kv && !/\//.test(kv[1])) { specs.push([kv[1], kv[2]]); continue; }
+      if (/^-\s+/.test(l)) { items.push(clean); continue; }
+      paras.push(clean);
+    }
+    // Compatibilidad: modelos separados por "/" → chips
+    const isCompat = /compatib/i.test(title);
+    if (isCompat) {
+      const toks = paras.join(' / ').split(/\s*\/\s*/).map((m) => m.trim()).filter(Boolean);
+      // "Ender-3 / PRO / V2" → un solo chip: las variantes cortas se pegan al modelo anterior
+      const models = [];
+      for (const t of toks) {
+        const MODW = /^(pro|plus|max|neo|mini|smart|se|ke|combo|v\d+|s\d+)(\s+(pro|plus|max|neo|mini|smart|se|ke|combo|v\d+|s\d+))*$/i;
+        const mod = models.length && !/^(etc|otros?)$/i.test(t) && (MODW.test(t) || (t.length <= 6 && !/-/.test(t) && !/\s/.test(t)));
+        if (mod) models[models.length - 1] += ' / ' + t; else models.push(t);
+      }
+      html += `<div class="chips">${models.map((m) => `<span class="chip${/^(etc|otros?)$/i.test(m) ? ' more' : ''}">${esc(m)}</span>`).join('')}</div>`;
+    } else if (paras.length) html += paras.map((p) => `<p>${esc(p)}</p>`).join('');
+    if (items.length) html += `<div class="chips">${items.map((m) => `<span class="chip">${esc(m)}</span>`).join('')}</div>`;
+    if (specs.length) html += `<div class="specs">${specs.map(([a, v]) => `<div><span>${esc(fixTxt(a.replace(/^-/, '')))}</span><b>${esc(v)}</b></div>`).join('')}</div>`;
+    for (const n of notes) {
+      const neg = /no compatible|no sirve|no es compatible/i.test(n);
+      html += `<div class="note ${neg ? 'neg' : 'warn'}"><span>${neg ? '✕' : '!'}</span>${esc(n.replace(/^¡|!$/g, '').replace(/^\¡/, ''))}</div>`;
+    }
+    if (!html) continue;
+    const icon = isCompat ? 'compat' : specs.length && !items.length ? 'spec' : 'list';
+    out.push({ compat: isCompat, html: `<div class="dblock${isCompat ? ' wide' : ''}"><div class="dh"><span class="di di-${icon}"></span>${esc(fixTxt(title) || (specs.length ? 'Especificaciones' : 'Detalles'))}</div>${html}</div>` });
+  }
+  // Compatibilidad al final, a lo ancho
+  return out.filter((o) => !o.compat).map((o) => o.html).join('') + out.filter((o) => o.compat).map((o) => o.html).join('');
+}
+const fixTxt = (t) => String(t || '').replace(/\bdiametro/gi, (m) => m[0] === 'D' ? 'Diámetro' : 'diámetro');
 const baseKey = (t) => String(t || '').toLowerCase().replace(/\s*-\s*xprinted.*$/, '').replace(/\s+/g, ' ').trim();
 const suffix = (t) => { const m = String(t || '').match(/-\s*xprinted\s*(.*)$/i); return m ? m[1].trim() : ''; };
 
@@ -85,10 +135,10 @@ export default async function handler(req, res) {
   const full = it.shipping && it.shipping.logistic_type === 'fulfillment';
   const pics = (it.pictures || []).map((p) => p.id ? `https://http2.mlstatic.com/D_NQ_NP_2X_${p.id}-O.webp` : (p.secure_url || p.url)).filter(Boolean).slice(0, 10);
   if (!pics.length && it.thumbnail) pics.push(it.thumbnail.replace('http://', 'https://'));
-  const attrs = (it.attributes || []).filter((a) => a.value_name && !SKIP_ATTR.test(a.id || '') && !/\bIVA\b|impuesto|tax/i.test((a.name || '') + ' ' + (a.id || ''))).slice(0, 24);
+  const attrs = (it.attributes || []).filter((a) => a.value_name && !SKIP_ATTR.test(a.id || '') && !/\bIVA\b|impuesto|tax|caracter[ií]sticas del producto/i.test((a.name || '') + ' ' + (a.id || ''))).slice(0, 24);
   const brand = ((it.attributes || []).find((a) => a.id === 'BRAND') || {}).value_name || 'XPRINTED';
   const descTxt = (desc && desc.plain_text) ? desc.plain_text.trim() : '';
-  const descHtml = descTxt ? esc(descTxt).replace(/\r/g, '').replace(/\n*^-{10,}$\n*/gm, '<hr>').replace(/^(<hr>)+|(<hr>)+$/g, '').replace(/\n{3,}/g, '\n\n').replace(/\n/g, '<br>') : '';
+  const descHtml = renderDesc(descTxt);
   const shortDesc = (descTxt.replace(/-{5,}/g, ' ').replace(/\s+/g, ' ').trim() || it.title).slice(0, 155);
   const url = SITE + canonPath;
   const off = listPrice ? Math.round((1 - price / listPrice) * 100) : 0;
@@ -182,13 +232,32 @@ button.vo{cursor:pointer;font-family:var(--fb)}
 .tr-t b{color:var(--white);font-size:.84rem;font-weight:700;margin-bottom:1px}
 .sec{border-top:1px solid var(--line);padding:48px 0}
 .sec h2{font-family:var(--fd);font-weight:900;font-size:2rem;text-transform:uppercase;margin-bottom:20px}
-.ficha{display:grid;grid-template-columns:1fr 1fr;gap:0 40px}
-.ficha div{display:flex;justify-content:space-between;gap:16px;padding:13px 0;border-bottom:1px solid var(--line);font-size:.9rem}
-.ficha span{color:var(--muted)}.ficha b{font-weight:600;text-align:right}
-.desc{color:#c4c4c6;font-size:.95rem;line-height:1.75;max-width:860px}.desc hr{border:none;border-top:1px solid var(--line);margin:14px 0}
+.ficha{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.ficha div{background:linear-gradient(145deg,#17171a,#101012);border:1px solid #26262a;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:5px}
+.ficha span{font-family:var(--fm);font-size:.64rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.ficha b{font-size:1rem;font-weight:700;color:var(--white)}
+.desc{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.dblock{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+.dblock.wide{grid-column:1/-1}
+.dh{display:flex;align-items:center;gap:10px;font-family:var(--fd);font-weight:900;font-size:1.25rem;text-transform:uppercase;letter-spacing:.02em;margin-bottom:14px}
+.di{width:30px;height:30px;border-radius:8px;background:rgba(224,169,74,.12);border:1px solid rgba(224,169,74,.35);position:relative;flex-shrink:0}
+.di::after{content:'';position:absolute;inset:0;margin:auto;width:14px;height:14px;background:#E0A94A;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
+.di-compat{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")}
+.di-list{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3'%3E%3Cpath d='M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01'/%3E%3C/svg%3E")}
+.di-spec{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M12 1v4M12 19v4M4.2 4.2l2.8 2.8M17 17l2.8 2.8M1 12h4M19 12h4M4.2 19.8 7 17M17 7l2.8-2.8'/%3E%3C/svg%3E")}
+.dblock p{color:#c4c4c6;font-size:.93rem;line-height:1.7;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{background:#19191c;border:1px solid #2c2c30;border-radius:8px;padding:7px 11px;font-size:.84rem;font-weight:500;color:#e6e6e4}
+.chip.more{color:var(--muted);border-style:dashed}
+.specs div{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid var(--line);font-size:.9rem}
+.specs div:last-child{border-bottom:none}.specs span{color:var(--muted)}.specs b{font-weight:600;text-align:right}
+.note{display:flex;align-items:flex-start;gap:10px;margin-top:14px;padding:12px 14px;border-radius:10px;font-size:.86rem;line-height:1.5}
+.note span{width:20px;height:20px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.72rem}
+.note.neg{background:rgba(255,90,90,.08);border:1px solid rgba(255,90,90,.3);color:#ffb3b3}.note.neg span{background:#ff6b6b;color:#1a0505}
+.note.warn{background:rgba(224,169,74,.08);border:1px solid rgba(224,169,74,.3);color:#f0d9a8}.note.warn span{background:#E0A94A;color:#1a1205}
 footer{border-top:1px solid var(--line);padding:30px 0;color:#555;font-family:var(--fm);font-size:.68rem}
 footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}footer a:hover{color:var(--white)}
-@media(max-width:900px){nav{padding:0 20px}.nav-links{display:none}.wrap{padding:0 20px}.pp{grid-template-columns:1fr;gap:26px}.ficha{grid-template-columns:1fr}.trust{grid-template-columns:1fr 1fr}}
+@media(max-width:900px){nav{padding:0 20px}.nav-links{display:none}.wrap{padding:0 20px}.pp{grid-template-columns:1fr;gap:26px}.ficha{grid-template-columns:1fr 1fr}.desc{grid-template-columns:1fr}.trust{grid-template-columns:1fr 1fr}}
 </style></head>
 <body>
 <header><nav>
