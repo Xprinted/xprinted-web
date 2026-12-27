@@ -20,7 +20,7 @@ function buildVariants(it, cat) {
       stock: v.available_quantity || 0, price: v.price, current: false, href: null,
       pics: (v.picture_ids || []).map((pid) => `https://http2.mlstatic.com/D_NQ_NP_2X_${pid}-O.webp`)
     })).filter((o) => o.label);
-    const n = (l) => { const m = l.match(/(\d+[.,]\d+|\d+)\s*mm/i); return m ? parseFloat(m[1].replace(',', '.')) : 99; };
+    const n = (l) => { if (/mix|surtid|varios/i.test(l)) return 98; const m = l.match(/(\d+[.,]\d+|\d+)\s*mm/i); return m ? parseFloat(m[1].replace(',', '.')) : 99; };
     opts.sort((a, b) => n(a.label) - n(b.label));
     const first = opts.find((o) => o.stock > 0) || opts[0];
     if (first) first.current = true;
