@@ -182,6 +182,14 @@ nav{max-width:1200px;margin:0 auto;padding:0 40px;height:68px;display:flex;align
 .logo{display:flex;align-items:center;gap:9px;font-family:var(--fd);font-weight:900;font-size:1.35rem;letter-spacing:.02em}.logo img{height:22px}
 .nav-links{display:flex;gap:26px;font-size:.9rem;color:#c8c8ca}.nav-links a:hover{color:#fff}
 .nav-cta{background:#FFE600;color:#2D3277;font-weight:700;font-size:.85rem;padding:10px 16px;border-radius:6px;display:flex;align-items:center;gap:7px}.nav-cta img{height:16px}
+.burger{display:none;background:none;border:1px solid var(--line);border-radius:8px;padding:9px 10px;cursor:pointer;line-height:0}
+.burger span{display:block;width:18px;height:2px;background:var(--white);border-radius:2px}.burger span+span{margin-top:4px}
+.mmenu{display:none;flex-direction:column;padding:8px 20px 18px;border-top:1px solid var(--line);background:#0a0a0a}
+.mmenu.open{display:flex}.mmenu a{padding:13px 4px;border-bottom:1px solid #1a1a1c;font-size:1rem;color:#d8d8da}
+.mmenu .mm-wa{margin-top:12px;border:none;background:#25D366;color:#06260f;font-weight:700;text-align:center;border-radius:9px}
+.nav-links{gap:24px}
+@media(max-width:1180px){.nav-links{display:none}.burger{display:block}}
+@media(max-width:620px){.nav-cta{display:none}}
 .wrap{max-width:1200px;margin:0 auto;padding:0 40px}
 .crumbs{font-family:var(--fm);font-size:.68rem;color:var(--muted);letter-spacing:.06em;padding:26px 0 18px;text-transform:uppercase}.crumbs a:hover{color:var(--white)}
 .pp{display:grid;grid-template-columns:1.05fr 1fr;gap:48px;padding-bottom:60px}
@@ -262,9 +270,11 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 <body>
 <header><nav>
   <a href="/" class="logo"><img src="/assets/logo_icon.png" alt="">XPRINTED</a>
-  <div class="nav-links"><a href="/catalogo.html">Catálogo</a><a href="/mejoras.html">Mejoras</a><a href="/guias.html">Guías</a><a href="/asistente.html">Asistente 3D</a><a href="/mayoristas.html">Mayoristas</a><a href="/contacto.html">Contacto</a></div>
+  <div class="nav-links"><a href="/catalogo.html">Catálogo</a><a href="/mejoras.html">Mejoras</a><a href="/guias.html">Guías</a><a href="/asistente.html">Asistente 3D</a><a href="/comunidad.html">Comunidad</a><a href="/calculadora.html">Calculadora</a><a href="/mayoristas.html">Mayoristas</a><a href="/contacto.html">Contacto</a></div>
   <a class="nav-cta" href="https://www.mercadolibre.com.ar/tienda/xprinted" target="_blank" rel="noopener"><img src="/assets/ml-logo.png" alt="">Ver en Mercado Libre</a>
-</nav></header>
+  <button class="burger" id="burger" aria-label="Abrir menú" aria-expanded="false"><span></span><span></span><span></span></button>
+</nav>
+<div class="mmenu" id="mmenu"><a href="/catalogo.html">Catálogo</a><a href="/mejoras.html">Mejoras</a><a href="/guias.html">Guías</a><a href="/asistente.html">Asistente 3D</a><a href="/comunidad.html">Comunidad</a><a href="/calculadora.html">Calculadora</a><a href="/mayoristas.html">Mayoristas</a><a href="/contacto.html">Contacto</a><a class="mm-wa" href="https://wa.me/5491171585143" target="_blank" rel="noopener">Escribinos por WhatsApp</a></div></header>
 <main class="wrap">
   <div class="crumbs"><a href="/">Inicio</a> / <a href="/catalogo.html">Catálogo</a> / ${esc(it.id)}</div>
   <div class="pp">
@@ -294,6 +304,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 <footer><div class="wrap"><span>© XPRINTED ${new Date().getFullYear()} · Repuestos para impresoras 3D</span><span><a href="/catalogo.html">Catálogo</a> · <a href="/faq.html">Preguntas frecuentes</a> · <a href="/mayoristas.html">Mayoristas</a> · <a href="/contacto.html">Contacto</a></span></div></footer>
 <div class="lb" id="lb" role="dialog" aria-label="Fotos del producto"><button class="lb-btn lb-close" id="lb-close" aria-label="Cerrar">✕</button><button class="lb-btn lb-prev" id="lb-prev" aria-label="Foto anterior">‹</button><img class="lb-img" id="lb-img" alt=""><button class="lb-btn lb-next" id="lb-next" aria-label="Foto siguiente">›</button><div class="lb-count" id="lb-count"></div></div>
 <script>
+(function(){var b=document.getElementById('burger'),m=document.getElementById('mmenu');if(b)b.addEventListener('click',function(){var o=m.classList.toggle('open');b.setAttribute('aria-expanded',o?'true':'false');});})();
 (function(){
   var pics=${JSON.stringify(pics).replace(/</g,'\\u003c')}, i=0;
   var VARS=${JSON.stringify(variants && variants.type === 'inner' ? variants.opts.map((o) => ({ id: o.id, price: o.price, stock: o.stock, pics: o.pics })) : []).replace(/</g,'\\u003c')};
