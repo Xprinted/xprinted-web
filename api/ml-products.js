@@ -82,6 +82,21 @@ export default async function handler(req, res) {
 
     const token = await kvGet('ml_token');
     const accessToken = await getValidToken();
+
+    // Diagnóstico: /api/ml-products?debug_reviews=MLA123 muestra la respuesta cruda de opiniones
+    if (req.query && req.query.debug_reviews) {
+      const id = String(req.query.debug_reviews).replace(/[^A-Z0-9]/gi, '');
+      const out = {};
+      for (const [name, url, auth] of [
+        ['con_token', `https://api.mercadolibre.com/reviews/item/${id}?limit=1`, true],
+        ['sin_token', `https://api.mercadolibre.com/reviews/item/${id}?limit=1`, false],
+      ]) {
+        const r = await fetch(url, auth ? { headers: { Authorization: `Bearer ${accessToken}` } } : {});
+        out[name] = { status: r.status, body: (await r.text()).slice(0, 600) };
+      }
+      res.setHeader('Cache-Control', 'no-store');
+      return res.status(200).json(out);
+    }
     const sellerId = token.user_id;
 
     // 1. Traer TODOS los IDs del vendedor (paginado): las ACTIVAS y también las PAUSADAS.
