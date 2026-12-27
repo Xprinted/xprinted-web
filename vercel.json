@@ -15,6 +15,9 @@
     },
     "api/ml-compat.js": {
       "maxDuration": 60
+    },
+    "api/diagnose.js": {
+      "maxDuration": 60
     }
   },
   "crons": [
