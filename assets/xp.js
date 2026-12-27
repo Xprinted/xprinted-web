@@ -115,6 +115,40 @@
     }).catch(function () { grid.innerHTML = '<div class="xp-live-empty">Mirá todos los productos en el <a href="/catalogo.html" style="color:#E0A94A">catálogo</a>.</div>'; });
   }
 
-  function init() { trustBar(); newsletter(); liveGuides(); }
+
+  // ── 4. Botón flotante de sugerencias para la web ──
+  function suggest() {
+    if (document.querySelector('.xp-sug-btn')) return;
+    var btn = document.createElement('button');
+    btn.className = 'xp-sug-btn'; btn.type = 'button'; btn.setAttribute('aria-label', 'Dejar una sugerencia');
+    btn.innerHTML = '<span>💡</span>Sugerencias';
+    var ov = document.createElement('div');
+    ov.className = 'xp-sug-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', 'Sugerencias para la web');
+    ov.innerHTML = '<form class="xp-sug-box" novalidate><button type="button" class="xp-sug-x" aria-label="Cerrar">✕</button>' +
+      '<div class="xp-sug-k">TU OPINIÓN NOS SIRVE</div><h4>¿Qué te gustaría que tenga la web?</h4>' +
+      '<p>Una herramienta, una guía, algo que te costó encontrar… Lo leemos todo.</p>' +
+      '<textarea name="texto" rows="4" maxlength="600" placeholder="Ej: un comparador de hotends, guía para calibrar la cama…" required></textarea>' +
+      '<input name="contacto" maxlength="120" placeholder="Tu email o WhatsApp (opcional)">' +
+      '<button type="submit" class="xp-sug-send">Enviar sugerencia</button><div class="xp-sug-msg" aria-live="polite"></div></form>';
+    document.body.appendChild(btn); document.body.appendChild(ov);
+    var form = ov.querySelector('form'), msg = ov.querySelector('.xp-sug-msg'), send = ov.querySelector('.xp-sug-send');
+    var open = function () { ov.classList.add('on'); setTimeout(function () { form.texto.focus(); }, 50); };
+    var close = function () { ov.classList.remove('on'); };
+    btn.addEventListener('click', open);
+    ov.querySelector('.xp-sug-x').addEventListener('click', close);
+    ov.addEventListener('click', function (e) { if (e.target === ov) close(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var t = form.texto.value.trim();
+      if (t.length < 3) { msg.textContent = 'Contanos un poco más.'; msg.className = 'xp-sug-msg err'; return; }
+      send.disabled = true;
+      fetch('/api/sugerencias', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tipo: 'web', texto: t, contacto: form.contacto.value.trim(), page: location.pathname }) })
+        .then(function (r) { if (!r.ok) throw 0; msg.textContent = '¡Gracias! Ya nos llegó.'; msg.className = 'xp-sug-msg ok'; form.reset(); if (window.gtag) gtag('event', 'sugerencia_web'); setTimeout(close, 1600); })
+        .catch(function () { msg.textContent = 'No pudimos enviarla. Probá de nuevo en un rato.'; msg.className = 'xp-sug-msg err'; })
+        .then(function () { send.disabled = false; });
+    });
+  }
+  function init() { trustBar(); newsletter(); liveGuides(); suggest(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

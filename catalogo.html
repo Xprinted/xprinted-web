@@ -253,6 +253,20 @@
   .cat-more button{margin-top:6px;background:#E0A94A;color:#0A0A0A;border:none;border-radius:10px;padding:15px 30px;font-family:var(--fb);font-weight:800;font-size:.95rem;cursor:pointer;transition:transform .15s,box-shadow .15s;}
   .cat-more button:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(224,169,74,.25);}
   .cat-more button small{font-weight:600;opacity:.65;margin-left:4px;}
+  .ask-box{margin-top:56px;display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;padding:34px;border-radius:16px;border:1px solid rgba(224,169,74,.35);background:radial-gradient(ellipse at 0% 0%,rgba(224,169,74,.12),transparent 60%),#111113;}
+  .ask-k{font-family:var(--fm);font-size:.66rem;letter-spacing:.12em;color:#E0A94A;margin-bottom:12px;}
+  .ask-box h3{font-family:var(--fd);font-weight:900;font-size:clamp(1.9rem,3.2vw,2.6rem);line-height:.95;text-transform:uppercase;}
+  .ask-box h3 em{font-style:normal;color:#E0A94A;}
+  .ask-box p{color:var(--muted);font-size:.92rem;line-height:1.65;margin-top:12px;}
+  .ask-form{display:flex;flex-direction:column;gap:10px;}
+  .ask-form textarea,.ask-form input{background:#0c0c0e;border:1px solid #2a2a2c;border-radius:10px;padding:13px 14px;color:var(--white);font-family:var(--fb);font-size:.92rem;outline:none;resize:vertical;}
+  .ask-form textarea:focus,.ask-form input:focus{border-color:#E0A94A;}
+  .ask-form button{background:#E0A94A;color:#0A0A0A;border:none;border-radius:10px;padding:14px;font-family:var(--fb);font-weight:800;font-size:.95rem;cursor:pointer;}
+  .ask-form button:disabled{opacity:.6;}
+  .ask-msg{font-size:.86rem;min-height:1.1em;}.ask-msg.ok{color:#5fe08c}.ask-msg.err{color:#ff8080}
+  .ask-inline{grid-column:1/-1;width:100%;max-width:560px;margin:18px auto 0;text-align:left;}
+  .ask-inline-t{font-weight:600;font-size:.95rem;}
+  @media(max-width:860px){.ask-box{grid-template-columns:1fr;gap:20px;padding:22px}}
   .pc-cat{font-family:var(--fm);font-size:0.58rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:9px;}
   .prod-card h4{font-family:var(--fb);font-weight:600;font-size:0.92rem;line-height:1.35;margin-bottom:14px;flex:1;color:#e8e8e6;
     display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
@@ -480,6 +494,19 @@
     <div class="filter-tabs" id="filter-tabs"></div>
     <!-- GRILLA -->
     <div class="prod-grid" id="prod-grid"></div>
+    <div class="ask-box" id="ask-box">
+      <div class="ask-l">
+        <div class="ask-k">¿NO ENCONTRÁS LO QUE BUSCÁS?</div>
+        <h3>Decinos qué repuesto<br><em>necesitás.</em></h3>
+        <p>Importamos a pedido. Si un producto no está en el catálogo, contanos cuál es y para qué impresora: lo buscamos y te avisamos cuando lo tengamos.</p>
+      </div>
+      <form class="ask-form" data-ask novalidate>
+        <textarea name="texto" rows="3" maxlength="600" placeholder="Ej: hotend para Creality K1 Max, cama PEI para Prusa MK4…" required></textarea>
+        <input name="contacto" maxlength="120" placeholder="Tu WhatsApp o email (opcional, para avisarte)">
+        <button type="submit">Enviar pedido</button>
+        <div class="ask-msg" aria-live="polite"></div>
+      </form>
+    </div>
   </div>
 </section>
 
@@ -645,7 +672,8 @@ function renderGrid(cat, more) {
   if (info) info.textContent = VIEW.q ? (list.length + ' resultado' + (list.length === 1 ? '' : 's') + ' para "' + VIEW.q + '"') : '';
   if (!list.length) {
     const m0 = document.getElementById('cat-more'); if (m0) m0.innerHTML = '';
-    gridEl.innerHTML = '<div class="no-results">No encontramos productos' + (VIEW.q ? ' para esa búsqueda. Probá con otra palabra o elegí otra categoría.' : ' en esta categoría por ahora.') + '</div>';
+    gridEl.innerHTML = '<div class="no-results">No encontramos productos' + (VIEW.q ? ' para esa búsqueda. Probá con otra palabra o elegí otra categoría.' : ' en esta categoría por ahora.') + '</div>' +
+      (VIEW.q ? '<form class="ask-form ask-inline" data-ask novalidate><div class="ask-inline-t">¿Lo necesitás? Pedínoslo y lo traemos:</div><textarea name="texto" rows="2" maxlength="600">' + escapeHtml(VIEW.q) + '</textarea><input name="contacto" maxlength="120" placeholder="Tu WhatsApp o email (opcional, para avisarte)"><button type="submit">Pedir este producto</button><div class="ask-msg" aria-live="polite"></div></form>' : '');
     return;
   }
   gridEl.innerHTML = list.slice(0, SHOWN).map(productCard).join('');
@@ -960,6 +988,18 @@ loadProducts();
 <script src="/assets/printer.js" defer></script>
 <script>
 document.querySelectorAll('.cat-faq .faq-q').forEach(function(b){b.addEventListener('click',function(){var it=b.parentElement,a=it.querySelector('.faq-a');var o=it.classList.toggle('open');a.style.maxHeight=o?a.scrollHeight+'px':'0';});});
+</script>
+<script>
+document.addEventListener('submit',function(e){
+  var f=e.target; if(!f.matches('form[data-ask]')) return; e.preventDefault();
+  var t=f.texto.value.trim(), msg=f.querySelector('.ask-msg'), btn=f.querySelector('button');
+  if(t.length<3){ msg.textContent='Contanos qué producto necesitás.'; msg.className='ask-msg err'; return; }
+  btn.disabled=true;
+  fetch('/api/sugerencias',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tipo:'producto',texto:t,contacto:f.contacto.value.trim(),busqueda:(document.getElementById('cat-search')||{}).value||'',page:location.pathname})})
+    .then(function(r){ if(!r.ok) throw 0; msg.textContent='¡Gracias! Lo anotamos y te avisamos si lo conseguimos.'; msg.className='ask-msg ok'; f.reset(); if(window.gtag) gtag('event','pedido_producto'); })
+    .catch(function(){ msg.textContent='No pudimos enviarlo. Probá de nuevo en un rato.'; msg.className='ask-msg err'; })
+    .then(function(){ btn.disabled=false; });
+});
 </script>
 </body>
 </html>
