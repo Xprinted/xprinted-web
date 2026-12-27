@@ -16,9 +16,14 @@ const suffix = (t) => { const m = String(t || '').match(/-\s*xprinted\s*(.*)$/i)
 function buildVariants(it, cat) {
   if (Array.isArray(it.variations) && it.variations.length > 1) {
     const opts = it.variations.map((v) => ({
-      label: (v.attribute_combinations || []).map((a) => a.value_name).filter(Boolean).join(' · '),
-      stock: v.available_quantity || 0, current: false, href: null
+      id: v.id, label: (v.attribute_combinations || []).map((a) => a.value_name).filter(Boolean).join(' · '),
+      stock: v.available_quantity || 0, price: v.price, current: false, href: null,
+      pics: (v.picture_ids || []).map((pid) => `https://http2.mlstatic.com/D_NQ_NP_2X_${pid}-O.webp`)
     })).filter((o) => o.label);
+    const n = (l) => { const m = l.match(/(\d+[.,]\d+|\d+)\s*mm/i); return m ? parseFloat(m[1].replace(',', '.')) : 99; };
+    opts.sort((a, b) => n(a.label) - n(b.label));
+    const first = opts.find((o) => o.stock > 0) || opts[0];
+    if (first) first.current = true;
     return opts.length > 1 ? { type: 'inner', opts } : null;
   }
   let sib = [];
@@ -159,7 +164,8 @@ h1{font-family:var(--fb);font-weight:700;font-size:clamp(1.5rem,2.6vw,2.1rem);li
 .var{margin:4px 0 20px}.var-t{font-family:var(--fm);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
 .var-opts{display:flex;flex-wrap:wrap;gap:8px}
 .vo{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:72px;padding:10px 14px;border-radius:10px;border:1px solid #2e2e31;background:var(--bg2);font-weight:600;font-size:.92rem;color:var(--white);transition:border-color .15s,background .15s}
-a.vo:hover{border-color:var(--gold)}
+a.vo:hover,button.vo:hover{border-color:var(--gold)}
+button.vo{cursor:pointer;font-family:var(--fb)}
 .vo.on{border:2px solid var(--gold);background:rgba(224,169,74,.1);color:#fff}
 .vo.no{color:#77777a;border-style:dashed}.vo small{font-size:.6rem;font-weight:500;color:#ff8080;margin-top:2px}
 .full{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:linear-gradient(90deg,rgba(0,166,80,.16),rgba(0,166,80,.04));border:1px solid rgba(0,166,80,.32);margin-bottom:20px}
@@ -195,13 +201,15 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
     <div>
       <div class="badges"><span class="bd ${inStock ? 'in' : 'out'}">● ${inStock ? 'EN STOCK' : 'SIN STOCK'}</span><span class="bd brand">${esc(brand.toUpperCase())}</span></div>
       <h1>${esc(it.title)}</h1>
-      <div class="price-box">${listPrice ? `<span class="old">${money(listPrice)}</span><span class="offp">${off}% OFF</span>` : ''}<div class="price">${money(price)}</div></div>
-      <div class="stockline">${inStock ? (stock > 1 ? `${stock} unidades disponibles` : 'Última unidad disponible') : 'Sin stock por el momento'}</div>
-      ${variants ? `<div class="var"><div class="var-t">${variants.type === 'inner' ? 'Variantes disponibles' : 'Elegí la variante'}</div><div class="var-opts">${variants.opts.map((o) => o.href && !o.current
+      <div class="price-box">${listPrice ? `<span class="old">${money(listPrice)}</span><span class="offp">${off}% OFF</span>` : ''}<div class="price" id="pp-price">${money(price)}</div></div>
+      <div class="stockline" id="pp-stock">${inStock ? (stock > 1 ? `${stock} unidades disponibles` : 'Última unidad disponible') : 'Sin stock por el momento'}</div>
+      ${variants ? `<div class="var"><div class="var-t">Elegí la variante</div><div class="var-opts">${variants.opts.map((o) => o.href && !o.current
         ? `<a class="vo${o.stock > 0 ? '' : ' no'}" href="${esc(o.href)}">${esc(o.label)}${o.stock > 0 ? '' : '<small>Sin stock</small>'}</a>`
-        : `<span class="vo${o.current ? ' on' : ''}${o.stock > 0 ? '' : ' no'}">${esc(o.label)}${o.stock > 0 ? '' : '<small>Sin stock</small>'}</span>`).join('')}</div></div>` : ''}
+        : variants.type === 'inner'
+          ? `<button type="button" class="vo${o.current ? ' on' : ''}${o.stock > 0 ? '' : ' no'}" data-vid="${esc(o.id)}">${esc(o.label)}${o.stock > 0 ? '' : '<small>Sin stock</small>'}</button>`
+          : `<span class="vo${o.current ? ' on' : ''}${o.stock > 0 ? '' : ' no'}">${esc(o.label)}${o.stock > 0 ? '' : '<small>Sin stock</small>'}</span>`).join('')}</div></div>` : ''}
       ${full ? `<div class="full"><span class="full-tag"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>FULL</span><span><b>Envío rápido</b><span class="s">Lo envía Mercado Libre</span></span></div>` : ''}
-      <a class="btn-ml" href="${esc(it.permalink)}" target="_blank" rel="noopener" onclick="window.gtag&&gtag('event','click_ml',{item_id:'${esc(it.id)}'})"><img src="/assets/ml-logo.png" alt="">Ver en Mercado Libre</a>
+      <a class="btn-ml" id="pp-ml" href="${esc(it.permalink)}" target="_blank" rel="noopener" onclick="window.gtag&&gtag('event','click_ml',{item_id:'${esc(it.id)}'})"><img src="/assets/ml-logo.png" alt="">Ver en Mercado Libre</a>
       <a class="btn-wa" href="${esc(wa)}" target="_blank" rel="noopener">¿Dudas de compatibilidad? Consultanos por WhatsApp</a>
       <div class="trust"><div><b>Compra protegida</b>Por Mercado Libre</div><div><b>+100.000 ventas</b>8 años vendiendo</div><div><b>MercadoLíder</b>Platinum en Mercado Libre</div><div><b>Tienda oficial</b>En Mercado Libre</div><div><b>Envíos Full</b>A todo el país</div><div><b>Asesoramiento gratis</b>Por WhatsApp, antes de comprar</div></div>
     </div>
@@ -214,6 +222,9 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 <script>
 (function(){
   var pics=${JSON.stringify(pics).replace(/</g,'\\u003c')}, i=0;
+  var VARS=${JSON.stringify(variants && variants.type === 'inner' ? variants.opts.map((o) => ({ id: o.id, price: o.price, stock: o.stock, pics: o.pics })) : []).replace(/</g,'\\u003c')};
+  var PERMA=${JSON.stringify(it.permalink || '')}, ITEMP=${Number(it.price) || 0}, SALE=${Number(price) || 0};
+  function fmt(n){ return '$'+Number(n).toLocaleString('es-AR',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2}); }
   var main=document.getElementById('gal-main'), mimg=document.getElementById('gal-img'), th=document.querySelectorAll('.gal-th button');
   var lb=document.getElementById('lb'), limg=document.getElementById('lb-img'), cnt=document.getElementById('lb-count');
   function show(n){ if(!pics.length) return; i=(n+pics.length)%pics.length; mimg.src=pics[i]; th.forEach(function(b,k){b.classList.toggle('on',k===i)}); if(lb.classList.contains('on')){limg.src=pics[i]; cnt.textContent=(i+1)+' / '+pics.length;} }
@@ -230,6 +241,16 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
   document.addEventListener('keydown',function(e){ if(!lb.classList.contains('on')) return; if(e.key==='Escape') close(); if(e.key==='ArrowLeft') show(i-1); if(e.key==='ArrowRight') show(i+1); });
   var x0=null; lb.addEventListener('touchstart',function(e){x0=e.touches[0].clientX},{passive:true});
   lb.addEventListener('touchend',function(e){ if(x0===null) return; var dx=e.changedTouches[0].clientX-x0; if(Math.abs(dx)>40) show(i+(dx<0?1:-1)); x0=null; });
+  function pickVar(v){
+    if(!v) return;
+    document.querySelectorAll('button.vo').forEach(function(b){ b.classList.toggle('on', b.dataset.vid==String(v.id)); });
+    if(typeof v.price==='number'){ document.getElementById('pp-price').textContent=fmt(v.price===ITEMP ? SALE : v.price); document.querySelectorAll('.old,.offp').forEach(function(e){ e.style.display = v.price===ITEMP ? '' : 'none'; }); }
+    var st=document.getElementById('pp-stock'); st.textContent = v.stock>0 ? (v.stock>1 ? v.stock+' unidades disponibles' : 'Última unidad disponible') : 'Sin stock en esta variante';
+    var ml=document.getElementById('pp-ml'); if(PERMA) ml.href = PERMA + (PERMA.indexOf('?')<0?'?':'&') + 'variation=' + v.id;
+    if(v.pics && v.pics.length){ var k=pics.indexOf(v.pics[0]); if(k>=0) show(k); }
+  }
+  document.querySelectorAll('button.vo').forEach(function(b){ b.addEventListener('click',function(){ pickVar(VARS.filter(function(v){return String(v.id)===b.dataset.vid})[0]); }); });
+  var cur=document.querySelector('button.vo.on'); if(cur) pickVar(VARS.filter(function(v){return String(v.id)===cur.dataset.vid})[0]);
   if(pics.length<2){ document.getElementById('lb-prev').style.display='none'; document.getElementById('lb-next').style.display='none'; }
 })();
 </script>
