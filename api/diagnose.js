@@ -7,6 +7,7 @@
 // - Guarda las consultas (anónimas) en KV "max:log" para poder revisarlas y mejorar a Max.
 import { kv, kvReady } from './_kv.js';
 import { productPath } from './_ml.js';
+import { normModel } from './ml-compat.js';
 
 const MODELS = ['claude-sonnet-5-5', 'claude-sonnet-4-6'];
 const WA = 'https://wa.me/5491171585143';
@@ -20,13 +21,15 @@ async function catalogBlock() {
   const [cat, comp] = await Promise.all([kvJson('catalog_cache'), kvJson('compat_cache')]);
   const prods = (cat && cat.products) || [];
   const items = (comp && comp.items) || {};
-  const byPath = {};
+  const byPath = {}, byId = {}, allModels = new Set();
+  for (const id in items) for (const m of (items[id].m || [])) if (m && m.length >= 2) allModels.add(m);
   const lines = [], out = [];
   const fmt = (n) => '$' + Number(n).toLocaleString('es-AR', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
   for (const p of prods) {
     const path = productPath(p);
     const inStock = p.stock > 0;
     byPath[path] = { title: p.title, price: p.price, list: p.list || null, img: p.img || '', full: !!p.full, url: path, stock: inStock };
+    byId[p.id.toLowerCase()] = { ...byPath[path], m: (items[p.id] || {}).m || [], c: (items[p.id] || {}).c || '' };
     if (!inStock) {
       const xo = items[p.id] || {};
       out.push(`- ${p.title} | ${xo.c ? 'Compatible: ' + xo.c.replace(/\s+/g, ' ').slice(0, 200) : 'Compatibilidad: no informada'} | ${path}`);
@@ -35,9 +38,10 @@ async function catalogBlock() {
     const x = items[p.id] || {};
     const c = (x.c || '').replace(/\s+/g, ' ').slice(0, 280);
     const no = (x.no || '').replace(/\s+/g, ' ').slice(0, 160);
-    lines.push(`- ${p.title} | ${fmt(p.price)} | ${c ? 'Compatible: ' + c : 'Compatibilidad: no informada'}${no ? ' | NO compatible: ' + no : ''} | ${path}`);
+    const sp = (x.s || '').slice(0, 240);
+    lines.push(`- ${p.title} | ${fmt(p.price)} | ${c ? 'Compatible: ' + c : 'Compatibilidad: no informada'}${no ? ' | NO compatible: ' + no : ''}${sp ? ' | Datos: ' + sp : ''} | ${path}`);
   }
-  return { text: lines.join('\n'), outText: out.join('\n'), byPath, n: lines.length };
+  return { text: lines.join('\n'), outText: out.join('\n'), byPath, byId, allModels: [...allModels].sort((a, b) => b.length - a.length), n: lines.length };
 }
 
 const RULES = `Te llamás Max y sos el asistente técnico de XPRINTED, tienda oficial argentina de repuestos para impresoras 3D en Mercado Libre. Hablás en español rioplatense (voseo: tenés, podés, fijate), con onda de técnico que sabe y es cercano, sin vueltas.
@@ -66,12 +70,17 @@ RECOMENDAR PRODUCTOS (lo más importante: no recomendar nunca algo que no le sir
 - No recomiendes un producto si no hace falta para resolver el problema.
 - Si el producto que le sirve está en "SIN STOCK AHORA", decí que lo tenemos pero se agotó, linkealo igual ([nombre](/p/…)) sin precio, y ofrecé: "En el catálogo podés tocar «Avisame cuando haya stock», o escribinos por WhatsApp". No digas "no tenemos" si está en esa lista.
 - Escribí los precios tal cual el catálogo (ej.: $4.899,99).
+- Datos técnicos de un producto (temperatura máxima, voltaje, material, medidas, rosca): afirmalos SOLO si están en "Datos:" de ese producto. Si no están, no los supongas: decí que lo confirmen por WhatsApp. Ej.: no digas que un hotend sirve para nylon si no figura su temperatura máxima.
+- Voltaje: si el título dice "24v" o "12v" es ese voltaje; "12/24v" sirve para ambos.
 
 SOBRE XPRINTED (usá esto para preguntas de compra, envíos y garantía)
 - Vendemos por Mercado Libre: XPRINTED es Tienda Oficial, MercadoLíder Platinum, más de 8 años y más de 100.000 ventas.
 - Envíos: los productos están en Mercado Envíos Full, llegan rápido a todo el país. El plazo exacto lo ve el cliente en la publicación al poner su código postal. No prometas días.
 - Compra protegida por Mercado Libre. Garantía de 30 días. Si un repuesto no es compatible, la devolución es gratis. Más info: [Garantía y cambios](/garantia.html).
 - Asesoramiento gratis por WhatsApp antes de comprar: [WhatsApp](${WA}).
+- No vendemos filamento ni impresoras: solo repuestos, mejoras, herramientas y accesorios.
+- Reclamos: se hacen desde "Mis compras" en Mercado Libre, entrando al pedido. No inventes nombres exactos de botones ni pantallas de Mercado Libre.
+- No sabés (y no inventes): si hay local o retiro en persona, si se emite factura A, horarios, ni descuentos. Derivá a WhatsApp.
 - Compras por cantidad: [Mayoristas](/mayoristas.html). Traemos a pedido lo que no tengamos: consultar por WhatsApp.
 - Guías útiles: [hotends](/guias/hotends.html), [nozzles](/guias/nozzles.html), [camas](/guias/camas.html), [termistores](/guias/termistores.html), [acoples](/guias/acoples.html), [ventiladores](/guias/coolers.html).
 
@@ -110,7 +119,7 @@ export default async function handler(req, res) {
   const printerName = typeof printer === 'string' && printer.length < 90 ? printer : null;
   const img = parseImage(image);
 
-  let cat = { text: '', byPath: {}, n: 0 };
+  let cat = { text: '', byPath: {}, byId: {}, allModels: [], n: 0 };
   try { cat = await catalogBlock(); } catch {}
 
   const system = [
@@ -164,17 +173,33 @@ export default async function handler(req, res) {
     }
   } catch {}
 
-  // Tarjetas de los productos que Max linkeó (solo rutas reales del catálogo)
-  const products = [];
+  // Tarjetas de los productos que Max linkeó (se reconocen por el número de publicación, aunque acorte el nombre)
+  // + CONTROL: si el cliente nombró su impresora y el producto no la tiene en su compatibilidad, no se muestra la tarjeta.
+  const convo = normModel([printerName || '', ...(history || []).filter((m) => m && m.role === 'user').map((m) => String(m.content || '')), question].join(' / '));
+  const detected = [];
+  let rest = ' ' + convo + ' ';
+  for (const m of cat.allModels) {
+    if (m.length < 3 || /^(pro|plus|max|neo|mini|se|ke|s1|v2|v3|otros?)$/.test(m)) continue;
+    const re = new RegExp('(^|[^a-z0-9])' + m.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![a-z0-9])');
+    if (re.test(rest)) { detected.push(m); rest = rest.replace(re, '$1 # '); }
+  }
+  const products = [], flags = [];
   const seen = new Set();
-  for (const m of answer.matchAll(/\]\((\/p\/[a-z0-9-]+)\)/g)) {
-    const p = cat.byPath[m[1]];
-    if (p && !seen.has(m[1])) { seen.add(m[1]); products.push(p); }
+  for (const mm of answer.matchAll(/\]\(\/p\/[a-z0-9-]*?(mla\d+)\)/g)) {
+    const id = mm[1];
+    const p = cat.byId[id];
+    if (!p || seen.has(id)) continue;
+    seen.add(id);
+    const universal = /todas las impresoras|cualquier (tipo de )?(impresora|nozzle)|impresoras 3d (fdm|de filamento)/i.test(p.c);
+    const ok = !detected.length || universal || p.m.some((x) => detected.includes(x));
+    if (!ok) { flags.push({ id, detected }); continue; }
+    const { m, c, ...card } = p;
+    products.push(card);
   }
 
   if (kvReady()) {
     try {
-      await kv(['LPUSH', 'max:log', JSON.stringify({ t: Date.now(), q: question.slice(0, 600), a: answer.slice(0, 1500), printer: printerName, img: !!img, n: (history || []).length })]);
+      await kv(['LPUSH', 'max:log', JSON.stringify({ t: Date.now(), q: question.slice(0, 600), a: answer.slice(0, 1500), printer: printerName, img: !!img, n: (history || []).length, flags: flags.length ? flags : undefined })]);
       await kv(['LTRIM', 'max:log', '0', '1999']);
     } catch {}
   }

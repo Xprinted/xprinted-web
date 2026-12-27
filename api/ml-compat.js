@@ -54,7 +54,17 @@ export function extractCompat(txt) {
     if (!rest && notes.length) rest = notes.join(' / ');
     if (rest) c.push(rest);
   }
-  return { c: c.join(' / ').slice(0, 1500), no: no.join(' / ').slice(0, 800) };
+  // Datos técnicos de la descripción (temperatura máxima, voltaje, material, rosca, medidas…)
+  const specs = [];
+  for (const l of lines) {
+    const mm = l.replace(/^-\s*/, '').match(/^([^:/]{3,40}):\s*(.{1,90})$/);
+    if (!mm) continue;
+    const k = mm[1].trim();
+    if (/compatib|somos|xprinted|incluye el env|garant/i.test(k)) continue;
+    if (!/temperatura|voltaje|tensi[oó]n|material|rosca|di[aá]metro|medida|largo|ancho|potencia|resistencia|termistor|corriente|tipo|superficie|espesor|peso|rpm|conector|cable/i.test(k)) continue;
+    specs.push(k + ': ' + mm[2].trim());
+  }
+  return { c: c.join(' / ').slice(0, 1500), no: no.join(' / ').slice(0, 800), s: specs.join('; ').slice(0, 320) };
 }
 
 // "Creality Ender-3 / PRO / V2" → ["Creality Ender-3", "Creality Ender-3 PRO", "Creality Ender-3 V2"]
@@ -106,7 +116,7 @@ export default async function handler(req, res) {
         const txt = d && (d.plain_text || d.text) || '';
         const ex = extractCompat(txt);
         const m = splitModels(ex.c), nm = splitModels(ex.no);
-        items[id] = { c: ex.c, no: ex.no, d: m, m: m.map(normModel), nom: nm.map(normModel), desc: !!txt };
+        items[id] = { c: ex.c, no: ex.no, s: ex.s, d: m, m: m.map(normModel), nom: nm.map(normModel), desc: !!txt };
         if (debug) raw[id] = txt.slice(0, 1800);
       }
     }
