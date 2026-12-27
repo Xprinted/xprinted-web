@@ -21,17 +21,23 @@ async function catalogBlock() {
   const prods = (cat && cat.products) || [];
   const items = (comp && comp.items) || {};
   const byPath = {};
-  const lines = [];
+  const lines = [], out = [];
+  const fmt = (n) => '$' + Number(n).toLocaleString('es-AR', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
   for (const p of prods) {
-    if (!(p.stock > 0)) continue;
     const path = productPath(p);
-    byPath[path] = { title: p.title, price: p.price, list: p.list || null, img: p.img || '', full: !!p.full, url: path };
+    const inStock = p.stock > 0;
+    byPath[path] = { title: p.title, price: p.price, list: p.list || null, img: p.img || '', full: !!p.full, url: path, stock: inStock };
+    if (!inStock) {
+      const xo = items[p.id] || {};
+      out.push(`- ${p.title} | ${xo.c ? 'Compatible: ' + xo.c.replace(/\s+/g, ' ').slice(0, 200) : 'Compatibilidad: no informada'} | ${path}`);
+      continue;
+    }
     const x = items[p.id] || {};
     const c = (x.c || '').replace(/\s+/g, ' ').slice(0, 280);
     const no = (x.no || '').replace(/\s+/g, ' ').slice(0, 160);
-    lines.push(`- ${p.title} | $${Math.round(p.price)} | ${c ? 'Compatible: ' + c : 'Compatibilidad: no informada'}${no ? ' | NO compatible: ' + no : ''} | ${path}`);
+    lines.push(`- ${p.title} | ${fmt(p.price)} | ${c ? 'Compatible: ' + c : 'Compatibilidad: no informada'}${no ? ' | NO compatible: ' + no : ''} | ${path}`);
   }
-  return { text: lines.join('\n'), byPath, n: lines.length };
+  return { text: lines.join('\n'), outText: out.join('\n'), byPath, n: lines.length };
 }
 
 const RULES = `Te llamás Max y sos el asistente técnico de XPRINTED, tienda oficial argentina de repuestos para impresoras 3D en Mercado Libre. Hablás en español rioplatense (voseo: tenés, podés, fijate), con onda de técnico que sabe y es cercano, sin vueltas.
@@ -58,6 +64,8 @@ RECOMENDAR PRODUCTOS (lo más importante: no recomendar nunca algo que no le sir
 - Linkeá así: [nombre corto](/p/…) — $precio. Usá la ruta /p/… exacta del catálogo. Máximo 2 productos.
 - Nunca inventes productos, precios, links ni stock. Si hay varias variantes (diámetros 0.2/0.4/0.6/0.8), recomendá la más común (0.4 mm) y aclarales que hay otras.
 - No recomiendes un producto si no hace falta para resolver el problema.
+- Si el producto que le sirve está en "SIN STOCK AHORA", decí que lo tenemos pero se agotó, linkealo igual ([nombre](/p/…)) sin precio, y ofrecé: "En el catálogo podés tocar «Avisame cuando haya stock», o escribinos por WhatsApp". No digas "no tenemos" si está en esa lista.
+- Escribí los precios tal cual el catálogo (ej.: $4.899,99).
 
 SOBRE XPRINTED (usá esto para preguntas de compra, envíos y garantía)
 - Vendemos por Mercado Libre: XPRINTED es Tienda Oficial, MercadoLíder Platinum, más de 8 años y más de 100.000 ventas.
@@ -107,7 +115,7 @@ export default async function handler(req, res) {
 
   const system = [
     { type: 'text', text: RULES },
-    { type: 'text', text: `CATÁLOGO DE XPRINTED CON STOCK (${cat.n} productos). Formato: título | precio | compatibilidad según su publicación | ruta del producto\n${cat.text || '(catálogo no disponible ahora: no recomiendes productos puntuales, derivá a WhatsApp o al catálogo /catalogo.html)'}`, cache_control: { type: 'ephemeral' } }
+    { type: 'text', text: `CATÁLOGO DE XPRINTED CON STOCK (${cat.n} productos). Formato: título | precio | compatibilidad según su publicación | ruta del producto\n${cat.text || '(catálogo no disponible ahora: no recomiendes productos puntuales, derivá a WhatsApp o al catálogo /catalogo.html)'}${cat.outText ? `\n\nPRODUCTOS SIN STOCK AHORA (no tienen precio; solo para avisar que existen):\n${cat.outText}` : ''}`, cache_control: { type: 'ephemeral' } }
   ];
   const userText = (printerName ? `[Impresora que eligió el cliente en la web: ${printerName}]\n` : '') + question;
   const messages = [...sanitizeHistory(history), { role: 'user', content: img ? [img, { type: 'text', text: userText }] : userText }];
