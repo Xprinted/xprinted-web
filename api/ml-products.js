@@ -118,10 +118,10 @@ export default async function handler(req, res) {
     // Publicaciones que NO son repuestos de impresión 3D y no queremos mostrar en la web
     // (electrónica ajena, links de pago, impresoras completas). Una sola lista para todo el sitio:
     // catálogo, contadores de la home y las recomendaciones del asistente.
-    const EXCLUDE = /link de pago|soic|ch341|amplificador|bluetooth|termostato|dimmer|hdmi|vga|displayport|step-?up|elevador|pickit|programador|arduino|esp32|nodemcu|starlink|zk-?pp|ne5532|tpa3116|irs2092|w3230|volt[ií]metro|usbacab|dvp16|\bplc\b|^impresora 3d/i;
+    const EXCLUDE = /link de pago|soic|ch341|amplificador|bluetooth|termostato|dimmer|hdmi|vga|displayport|step-?up|elevador|pickit|programador|arduino|esp32|nodemcu|starlink|zk-?pp|ne5532|tpa3116|irs2092|w3230|volt[ií]metro|usbacab|dvp16|\bplc\b|zoket|empalme|^impresora 3d/i;
 
     // 2. Traer los detalles (precio, stock, foto) de cada publicación
-    const attributes = 'id,title,price,available_quantity,thumbnail,thumbnail_id,secure_thumbnail,pictures,permalink,status,sold_quantity,shipping';
+    const attributes = 'id,title,price,available_quantity,thumbnail,thumbnail_id,secure_thumbnail,pictures,permalink,status,sold_quantity,shipping,listing_type_id';
     // ML dio de baja el multiget /items?ids= (410 Gone): se piden de a uno, en tandas en paralelo.
     const processItem = (it) => {
             // Imagen en la mejor calidad posible.
@@ -153,7 +153,8 @@ export default async function handler(req, res) {
               sold: it.sold_quantity,
               free_shipping: !!(it.shipping && it.shipping.free_shipping),
               thumbnail: img,
-              url: it.permalink
+              url: it.permalink,
+              listing_type: it.listing_type_id
             });
     };
     let products = [];
@@ -198,6 +199,26 @@ export default async function handler(req, res) {
     for (let i = 0; i < products.length; i += CONC) {
       await Promise.all(products.slice(i, i + CONC).map(fetchSalePrice));
     }
+
+    // 4. Duplicados: la misma publicación existe en Clásica y en Premium (cuotas sin interés, más cara).
+    //    Se muestra una sola: la de menor precio de venta (misma clave = mismo título).
+    const norm = (t) => (t || '').toLowerCase().replace(/\s+/g, ' ').trim();
+    const best = new Map();
+    for (const p of products) {
+      const k = norm(p.title);
+      const cur = best.get(k);
+      if (!cur) { best.set(k, p); continue; }
+      const better = p.sale_price < cur.sale_price ||
+        (p.sale_price === cur.sale_price && p.listing_type !== 'gold_pro' && cur.listing_type === 'gold_pro');
+      if (better) {
+        // conservar las ventas acumuladas más altas para el orden "más vendidos"
+        p.sold = Math.max(p.sold || 0, cur.sold || 0);
+        best.set(k, p);
+      } else {
+        cur.sold = Math.max(p.sold || 0, cur.sold || 0);
+      }
+    }
+    products = [...best.values()];
 
     return res.status(200).json({ products, count: products.length });
   } catch (err) {
