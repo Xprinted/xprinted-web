@@ -27,7 +27,6 @@
     fetch('/api/ml-reputation').then(function (r) { return r.json(); }).then(function (d) {
       var pre = [];
       if (d && d.medal) pre.push('<span class="xp-trust-it xp-trust-medal">' + ICON.medal + '<b>' + esc(d.medal) + '</b></span><span class="xp-trust-sep"></span>');
-      if (d && typeof d.positive === 'number') pre.push('<span class="xp-trust-it">' + ICON.star + '<b>' + String(d.positive).replace('.', ',') + '%</b> calificaciones positivas</span><span class="xp-trust-sep xp-trust-hide-m"></span>');
       if (pre.length) render(pre);
     }).catch(function () {});
   }
