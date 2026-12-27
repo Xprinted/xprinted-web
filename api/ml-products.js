@@ -155,6 +155,11 @@ export default async function handler(req, res) {
             if (!img) {
               img = (it.secure_thumbnail || it.thumbnail || '').replace('http://', 'https://');
             }
+            // Segunda foto (para el efecto al pasar el mouse en el catálogo)
+            let img2 = '';
+            if (Array.isArray(it.pictures) && it.pictures[1] && it.pictures[1].id) {
+              img2 = `https://http2.mlstatic.com/D_NQ_NP_2X_${it.pictures[1].id}-O.webp`;
+            }
             // Pausada pero con stock = pausa manual del vendedor: no se muestra en la web.
             if (it.status === 'paused' && it.available_quantity > 0) return;
             // Fuera lo que no es repuesto 3D
@@ -172,6 +177,7 @@ export default async function handler(req, res) {
               rating: null,
               reviews: 0,
               thumbnail: img,
+              img2,
               url: it.permalink,
               listing_type: it.listing_type_id,
               family: it.family_name || null

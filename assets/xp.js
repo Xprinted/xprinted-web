@@ -149,6 +149,26 @@
         .then(function () { send.disabled = false; });
     });
   }
-  function init() { trustBar(); newsletter(); liveGuides(); suggest(); }
+
+  // ── 5. Max flotante con globito (abajo a la izquierda) ──
+  function maxFab() {
+    if (/asistente/.test(location.pathname) || document.querySelector('.xp-max')) return;
+    var onProduct = /^\/p\//.test(location.pathname);
+    var txt = onProduct ? '¿No sabés si este repuesto le va a tu impresora? <b>Preguntale a Max.</b>'
+                        : '¿No sabés qué repuesto lleva tu impresora? <b>Te ayudo a elegir.</b>';
+    var w = document.createElement('div'); w.className = 'xp-max';
+    w.innerHTML = '<div class="xp-max-bub" role="status"><button type="button" class="xp-max-x" aria-label="Cerrar mensaje">✕</button>' +
+      '<a href="/asistente.html"><span class="xp-max-k">Max · Asistente 3D</span>' + txt + '</a></div>' +
+      '<a class="xp-max-btn" href="/asistente.html" aria-label="Hablar con Max, el asistente de XPRINTED">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 10.7l-5.1 1.9L12 18l-1.9-5.4L5 10.7l6.1-1.9L12 3z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/></svg><span class="xp-max-dot"></span></a>';
+    document.body.appendChild(w);
+    var closed = false; try { closed = sessionStorage.getItem('xp_max_x') === '1'; } catch (e) {}
+    if (!closed) setTimeout(function () { w.classList.add('on'); if (window.innerWidth <= 600) setTimeout(function () { w.classList.remove('on'); }, 9000); }, 3500);
+    w.querySelector('.xp-max-x').addEventListener('click', function () {
+      w.classList.remove('on'); try { sessionStorage.setItem('xp_max_x', '1'); } catch (e) {}
+    });
+    w.addEventListener('click', function (e) { if (e.target.closest('a') && window.gtag) gtag('event', 'max_fab_click'); });
+  }
+  function init() { trustBar(); newsletter(); liveGuides(); suggest(); maxFab(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

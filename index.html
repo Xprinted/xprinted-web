@@ -221,6 +221,57 @@
 
   /* RESPONSIVE */
   @media(max-width:1024px){.prod-grid{grid-template-columns:repeat(3,1fr);}}
+
+  /* ── Beneficios en movimiento ── */
+  .bn-band{padding:26px 0 28px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,rgba(224,169,74,.04),rgba(224,169,74,.09) 50%,rgba(224,169,74,.04));overflow:hidden;}
+  .bn-title{text-align:center;font-family:var(--fd);font-weight:900;text-transform:uppercase;font-size:1.05rem;letter-spacing:.04em;margin-bottom:16px;}
+  .bn-title em{font-style:normal;color:#E0A94A;}
+  .bn-viewport{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);}
+  .bn-track{display:flex;gap:12px;width:max-content;animation:bnMove 42s linear infinite;}
+  .bn-viewport:hover .bn-track{animation-play-state:paused;}
+  @keyframes bnMove{to{transform:translateX(calc(-50% - 6px));}}
+  .bn-pill{display:inline-flex;align-items:center;gap:9px;padding:10px 18px;border-radius:999px;border:1px solid rgba(224,169,74,.38);background:rgba(20,18,14,.9);color:#F0F0EE;font-size:.86rem;font-weight:500;white-space:nowrap;}
+  .bn-pill svg{width:17px;height:17px;color:#E0A94A;flex-shrink:0;}
+  @media(prefers-reduced-motion:reduce){.bn-track{animation:none;flex-wrap:wrap;justify-content:center;width:auto;padding:0 20px}.bn-pill[aria-hidden]{display:none}}
+
+  /* ── Comprá por categoría ── */
+  .home-cats{padding:56px 0;border-bottom:0;}
+  .cc-panel{position:relative;border-radius:24px;padding:44px;border:1px solid rgba(224,169,74,.2);
+    background:radial-gradient(90% 70% at 0% 0%,rgba(224,169,74,.17),transparent 60%),radial-gradient(70% 60% at 100% 100%,rgba(224,169,74,.09),transparent 60%),linear-gradient(160deg,#17140f,#0f0f10 60%);}
+  .home-cats .hc-head h2 em{font-style:normal;color:#E0A94A;}
+  .cc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+  .cc-card{display:flex;flex-direction:column;border-radius:16px;overflow:hidden;background:#151517;border:1px solid rgba(255,255,255,.07);transition:transform .3s cubic-bezier(.16,1,.3,1),border-color .3s,box-shadow .3s;}
+  .cc-card:hover{transform:translateY(-6px);border-color:rgba(224,169,74,.55);box-shadow:0 20px 44px rgba(0,0,0,.5);}
+  .cc-img{aspect-ratio:4/3;background:#fff;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;}
+  .cc-img img{width:100%;height:100%;object-fit:contain;padding:20px;transition:transform .5s cubic-bezier(.16,1,.3,1);animation:ccIn .5s ease both;}
+  .cc-card:hover .cc-img img{transform:scale(1.07);}
+  @keyframes ccIn{from{opacity:0}to{opacity:1}}
+  .cc-sk{position:absolute;inset:0;background:linear-gradient(100deg,#f3f3f3 30%,#e6e6e6 50%,#f3f3f3 70%);background-size:200% 100%;animation:ccSk 1.3s linear infinite;}
+  @keyframes ccSk{to{background-position:-200% 0}}
+  .cc-body{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;}
+  .cc-name{font-family:var(--fd);font-weight:900;text-transform:uppercase;font-size:1.12rem;letter-spacing:.02em;line-height:1.05;}
+  .cc-count{font-family:var(--fm);font-size:.72rem;color:var(--muted);margin-top:5px;min-height:1em;}
+  .cc-go{width:36px;height:36px;border-radius:50%;border:1px solid rgba(224,169,74,.45);display:flex;align-items:center;justify-content:center;color:#E0A94A;flex-shrink:0;transition:background .25s,color .25s;}
+  .cc-go svg{width:16px;height:16px;}
+  .cc-card:hover .cc-go{background:#E0A94A;color:#0a0a0a;}
+  /* ── Repuestos para: marcas ── */
+  .br-row{display:flex;align-items:center;gap:18px 24px;flex-wrap:wrap;margin-top:30px;padding-top:24px;border-top:1px solid rgba(255,255,255,.08);}
+  .br-lbl{font-family:var(--fm);font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+  .br-list{display:flex;flex-wrap:wrap;gap:10px;flex:1;}
+  .br-item{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:132px;padding:12px 18px;border-radius:12px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.025);transition:border-color .2s,background .2s,transform .2s;}
+  .br-item:hover{border-color:rgba(224,169,74,.55);background:rgba(224,169,74,.08);transform:translateY(-2px);}
+  .br-name{font-family:var(--fd);font-weight:900;font-size:1.05rem;letter-spacing:.03em;color:#e8e8e6;text-transform:uppercase;}
+  .br-n{font-family:var(--fm);font-size:.66rem;color:var(--muted);margin-top:3px;min-height:1em;}
+  @media(max-width:900px){.cc-grid{grid-template-columns:repeat(2,1fr);gap:12px}.cc-panel{padding:26px 18px;border-radius:18px}.cc-name{font-size:.95rem}.cc-body{padding:12px}.cc-go{width:30px;height:30px}.br-item{min-width:0;flex:1 1 40%}}
+  @media(max-width:600px){.cc-go{display:none}.br-row{flex-direction:column;align-items:stretch;gap:12px}.br-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}.br-name{font-size:.9rem}.cc-count{font-size:.66rem}}
+  /* ── Promedio de opiniones ── */
+  .revs{background:linear-gradient(180deg,transparent,rgba(224,169,74,.06) 45%,transparent);}
+  .revs-side{display:flex;flex-direction:column;align-items:flex-start;gap:14px;max-width:400px;}
+  .revs-score{width:fit-content;display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 16px;border-radius:999px;background:rgba(224,169,74,.1);border:1px solid rgba(224,169,74,.4);font-size:.86rem;color:#e8e8e6;transition:background .2s;}
+  .revs-score:hover{background:rgba(224,169,74,.18);}
+  .revs-score .rs-stars{color:#E0A94A;letter-spacing:2px;}
+  .revs-score b{font-family:var(--fd);font-size:1.15rem;color:#fff;}
+  .revs-side p{margin:0;}
   @media(max-width:940px){.nav-links{display:none;}}
   @media(max-width:760px){
     nav,.wrap{padding-left:20px;padding-right:20px;}
@@ -466,8 +517,8 @@
   .rv-p{margin-top:auto;font-family:var(--fm);font-size:.62rem;color:var(--muted);letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .rv-v{display:inline-flex;align-items:center;gap:5px;font-size:.66rem;color:#5fe08c;}
 </style>
-<link rel="stylesheet" href="/assets/xp.css?v=3">
-<script src="/assets/xp.js?v=3" defer></script>
+<link rel="stylesheet" href="/assets/xp.css?v=4">
+<script src="/assets/xp.js?v=4" defer></script>
 </head>
 <body>
 
@@ -619,41 +670,53 @@
     </div>
   </div>
 
-  <!-- ACCESO AL CATÁLOGO POR CATEGORÍA -->
+  <!-- BENEFICIOS EN MOVIMIENTO -->
+  <section class="bn-band" aria-label="Por qué elegirnos">
+    <div class="bn-title">Por qué elegir <em>XPRINTED</em></div>
+    <div class="bn-viewport"><div class="bn-track"><span class="bn-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/></svg>Envíos Full a todo el país</span><span class="bn-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.4 8.5 8 10 4.6-1.5 8-5 8-10V5l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>Compra protegida</span><span class="bn-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/></svg>Asesoramiento gratis</span><span class="bn-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 8 5-3 5 3-1.5-8"/></svg>Garantía de 30 días</span><span class="bn-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>Devoluciones gratis</span><span class="bn-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>+100.000 ventas</span><span class="bn-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2h10l-3 7h-4z"/><circle cx="12" cy="15" r="6"/><path d="m12 12 1 2h2l-1.6 1.3.6 2.2-2-1.3-2 1.3.6-2.2L9 14h2z"/></svg>MercadoLíder Platinum</span><span class="bn-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9 5 4h14l2 5"/><path d="M4 9v11h16V9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/></svg>Tienda oficial en Mercado Libre</span><span class="bn-pill" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/></svg>Envíos Full a todo el país</span><span class="bn-pill" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.4 8.5 8 10 4.6-1.5 8-5 8-10V5l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>Compra protegida</span><span class="bn-pill" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/></svg>Asesoramiento gratis</span><span class="bn-pill" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 8 5-3 5 3-1.5-8"/></svg>Garantía de 30 días</span><span class="bn-pill" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>Devoluciones gratis</span><span class="bn-pill" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>+100.000 ventas</span><span class="bn-pill" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2h10l-3 7h-4z"/><circle cx="12" cy="15" r="6"/><path d="m12 12 1 2h2l-1.6 1.3.6 2.2-2-1.3-2 1.3.6-2.2L9 14h2z"/></svg>MercadoLíder Platinum</span><span class="bn-pill" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9 5 4h14l2 5"/><path d="M4 9v11h16V9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/></svg>Tienda oficial en Mercado Libre</span></div></div>
+  </section>
+
+  <!-- COMPRÁ POR CATEGORÍA -->
   <section class="home-cats">
     <div class="wrap">
+      <div class="cc-panel">
       <div class="hc-head">
         <div>
           <div class="section-label">Catálogo</div>
-          <h2>Explorá por<br>categoría.</h2>
+          <h2>Comprá por<br><em>categoría.</em></h2>
         </div>
         <a class="link-all" href="/catalogo.html">Ver todo el catálogo <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M7 7h10v10"/></svg></a>
       </div>
-      <div class="cat-tiles">
-        <a class="cat-tile" href="/catalogo.html">
-          <div class="cti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v6M8 4l4 4 4-4"/><rect x="7" y="8" width="10" height="8" rx="1"/><path d="M10 16v4M14 16v4"/><circle cx="12" cy="12" r="2"/></svg></div>
-          <div><div class="ctn">Hotends &amp; Extrusores</div><div class="ctc" data-cat-count="Hotends & Extrusores"></div></div>
+      <div class="cc-grid">
+        <a class="cc-card" href="/catalogo.html?q=hotend" data-cc="q:hotend">
+          <div class="cc-img"><span class="cc-sk"></span></div>
+          <div class="cc-body"><div><div class="cc-name">Hotends</div><div class="cc-count" data-cc-count></div></div><span class="cc-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
         </a>
-        <a class="cat-tile" href="/catalogo.html">
-          <div class="cti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 6H9l3-6z"/><rect x="9" y="8" width="6" height="8"/><path d="M10 16l2 6 2-6"/></svg></div>
-          <div><div class="ctn">Nozzles / Boquillas</div><div class="ctc" data-cat-count="Nozzles / Boquillas"></div></div>
+        <a class="cc-card" href="/catalogo.html?cat=Nozzles%20%2F%20Boquillas" data-cc="cat:Nozzles / Boquillas">
+          <div class="cc-img"><span class="cc-sk"></span></div>
+          <div class="cc-body"><div><div class="cc-name">Nozzles</div><div class="cc-count" data-cc-count></div></div><span class="cc-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
         </a>
-        <a class="cat-tile" href="/catalogo.html">
-          <div class="cti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/></svg></div>
-          <div><div class="ctn">Camas magnéticas</div><div class="ctc" data-cat-count="Camas magnéticas"></div></div>
+        <a class="cc-card" href="/catalogo.html?cat=Camas%20magn%C3%A9ticas" data-cc="cat:Camas magnéticas">
+          <div class="cc-img"><span class="cc-sk"></span></div>
+          <div class="cc-body"><div><div class="cc-name">Camas magnéticas</div><div class="cc-count" data-cc-count></div></div><span class="cc-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
         </a>
-        <a class="cat-tile" href="/catalogo.html">
-          <div class="cti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/><circle cx="12" cy="12" r="4"/></svg></div>
-          <div><div class="ctn">Termistores &amp; Resistencias</div><div class="ctc" data-cat-count="Termistores & Resistencias"></div></div>
+        <a class="cc-card" href="/catalogo.html?q=extrusor" data-cc="q:extrusor">
+          <div class="cc-img"><span class="cc-sk"></span></div>
+          <div class="cc-body"><div><div class="cc-name">Extrusores</div><div class="cc-count" data-cc-count></div></div><span class="cc-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
         </a>
-        <a class="cat-tile" href="/catalogo.html">
-          <div class="cti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M4 6h16M4 18h16"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg></div>
-          <div><div class="ctn">Acoples &amp; Accesorios</div><div class="ctc" data-cat-count="Acoples & Accesorios"></div></div>
+        <a class="cc-card" href="/catalogo.html?ver=mejoras" data-cc="mej">
+          <div class="cc-img"><span class="cc-sk"></span></div>
+          <div class="cc-body"><div><div class="cc-name">Mejoras</div><div class="cc-count" data-cc-count></div></div><span class="cc-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
         </a>
-        <a class="cat-tile" href="/catalogo.html">
-          <div class="cti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg></div>
-          <div><div class="ctn">Coolers &amp; Ventiladores</div><div class="ctc" data-cat-count="Coolers & Ventiladores"></div></div>
+        <a class="cc-card" href="/catalogo.html?cat=Termistores%20%26%20Resistencias" data-cc="cat:Termistores & Resistencias">
+          <div class="cc-img"><span class="cc-sk"></span></div>
+          <div class="cc-body"><div><div class="cc-name">Termistores y resistencias</div><div class="cc-count" data-cc-count></div></div><span class="cc-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
         </a>
+      </div>
+      <div class="br-row">
+        <div class="br-lbl">Repuestos para:</div>
+        <div class="br-list"><a class="br-item" href="/catalogo.html?marca=creality" data-br="creality"><span class="br-name">Creality</span><span class="br-n" data-br-count></span></a><a class="br-item" href="/catalogo.html?marca=bambu" data-br="bambu"><span class="br-name">Bambu Lab</span><span class="br-n" data-br-count></span></a><a class="br-item" href="/catalogo.html?marca=artillery" data-br="artillery"><span class="br-name">Artillery</span><span class="br-n" data-br-count></span></a><a class="br-item" href="/catalogo.html?marca=anycubic" data-br="anycubic"><span class="br-name">Anycubic</span><span class="br-n" data-br-count></span></a><a class="br-item" href="/catalogo.html?marca=flashforge" data-br="flashforge"><span class="br-name">Flashforge</span><span class="br-n" data-br-count></span></a></div>
+      </div>
       </div>
     </div>
   </section>
@@ -795,7 +858,11 @@
         <div class="revs-k">OPINIONES REALES</div>
         <h2>Lo que dicen<br><em>nuestros clientes.</em></h2>
       </div>
-      <p>Opiniones de compradores reales en Mercado Libre, con las fotos que subieron ellos mismos.</p>
+      <div class="revs-side">
+        <!-- Promedio real: opiniones de todas las publicaciones activas en Mercado Libre (sin contar dos veces las que comparten opiniones). Relevado el 27/12/2026. -->
+        <a class="revs-score" href="https://www.mercadolibre.com.ar/tienda/xprinted" target="_blank" rel="noopener"><span class="rs-stars">★★★★★</span><b>4,7/5</b><span>basado en 4.930 opiniones en Mercado Libre</span></a>
+        <p>Opiniones de compradores reales en Mercado Libre, con las fotos que subieron ellos mismos.</p>
+      </div>
     </div>
     <div class="revs-track" id="revs-a"></div>
     <div class="revs-track rev2" id="revs-b"></div>
@@ -980,7 +1047,7 @@
 
   // Marcar elementos a animar: títulos de sección, tarjetas, etc.
   const selectors = [
-    '.home-cats .hc-head','.cat-tile','.guides-home .hc-head','.guide-card',
+    '.home-cats .hc-head','.cc-card','.guides-home .hc-head','.guide-card',
     '.picker-head','.picker-grid','.picker-result',
     '.steps .section-label','.step','.trust-item','.comm-inner','.ws-inner',
     '.contact-inner','.orig-inner','.up-head','.up-card','.up-cta'
@@ -1054,6 +1121,31 @@ fetch('/api/ml-products')
     document.querySelectorAll('[data-cat-count]').forEach(el => {
       const n = counts[el.getAttribute('data-cat-count')] || 0;
       el.textContent = n + (n === 1 ? ' producto' : ' productos');
+    });
+    // "Comprá por categoría": foto del más vendido con stock + cantidad real
+    const MEJ_RE = /(bmg|dual\s?-?drive|sprite|extrusor(a)? met[\u00e1a]lic|all[\s-]?metal|bi[\s-]?metal|bimetal|bloque (de )?cobre|copper|550\s*\u00b0?\s*c|volcano|bl[\s-]?touch|cr[\s-]?touch|autonivel|nivelaci[\u00f3o]n autom|skr|bigtreetech|\bbtt\b|tmc\s?\d|doble eje z|eje z doble|bmcu|multicolor|nebula|sonic ?pad|rueda(s)? pom|resorte(s)? reforzado|direct ?drive|silencios)/i;
+    const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const match = (key, p) => key === 'mej' ? MEJ_RE.test(p.title)
+      : key.startsWith('q:') ? norm(p.title).includes(key.slice(2))
+      : inferCat(p.title) === key.slice(4);
+    document.querySelectorAll('.cc-card[data-cc]').forEach(card => {
+      const key = card.getAttribute('data-cc');
+      const list = d.products.filter(p => match(key, p));
+      const cnt = card.querySelector('[data-cc-count]');
+      if (cnt) cnt.textContent = list.length + (list.length === 1 ? ' producto' : ' productos');
+      const best = list.filter(p => p.stock > 0 && p.thumbnail).sort((a, b) => (b.sold || 0) - (a.sold || 0))[0];
+      const box = card.querySelector('.cc-img');
+      if (best && box) {
+        const im = new Image(); im.alt = ''; im.decoding = 'async'; im.src = best.thumbnail;
+        im.onload = () => { box.innerHTML = ''; box.appendChild(im); box.classList.add('ok'); };
+      }
+    });
+    // "Repuestos para:" cantidad por marca
+    const BR = { creality: /creality|ender|cr-?\d|\bk1\b|\bk2\b|sprite/i, bambu: /bambu|\ba1\b|\bp1[ps]\b|\bx1c?\b|h2d/i, artillery: /artillery|sidewinder|genius|hornet/i, anycubic: /anycubic|kobra|vyper/i, flashforge: /flashforge|adventurer/i };
+    document.querySelectorAll('.br-item[data-br]').forEach(a => {
+      const re = BR[a.getAttribute('data-br')]; if (!re) return;
+      const n = d.products.filter(p => re.test(p.title)).length;
+      const el = a.querySelector('[data-br-count]'); if (el && n) el.textContent = n + ' repuestos';
     });
   })
   .catch(() => {});
@@ -1176,7 +1268,7 @@ fetch('/api/ml-products')
 })();
 
 </script>
-<script src="/assets/printer.js?v=3" defer></script>
+<script src="/assets/printer.js?v=4" defer></script>
 <script>
 (function(){
   var a=document.getElementById('revs-a'), b=document.getElementById('revs-b'); if(!a) return;
