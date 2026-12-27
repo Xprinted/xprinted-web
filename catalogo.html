@@ -194,8 +194,20 @@
   .prod-card{background:var(--bg2);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;transition:transform .25s cubic-bezier(.16,1,.3,1),border-color .25s,box-shadow .25s;cursor:pointer;}
   .prod-card:hover{transform:translateY(-5px);border-color:#3a3a3c;box-shadow:0 18px 40px rgba(0,0,0,0.45);}
   .prod-card .pc-img{aspect-ratio:1/1;overflow:hidden;background:#fff;position:relative;}
-  .prod-card .pc-img img{width:100%;height:100%;object-fit:contain;padding:16px;transition:transform .4s cubic-bezier(.16,1,.3,1);}
+  .prod-card .pc-img img{width:100%;height:100%;object-fit:contain;padding:16px;transition:transform .4s cubic-bezier(.16,1,.3,1),opacity .2s;}
   .prod-card:hover .pc-img img{transform:scale(1.07);}
+  .prod-card .pc-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:34px;height:34px;border-radius:50%;border:0;background:rgba(10,10,10,.72);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;transition:opacity .2s,background .2s;}
+  .prod-card .pc-nav svg{width:16px;height:16px;}
+  .prod-card .pc-nav:hover{background:#E0A94A;color:#0a0a0a;}
+  .prod-card .pc-prev{left:8px}.prod-card .pc-next{right:8px}
+  .prod-card:hover .pc-nav,.prod-card .pc-nav:focus-visible{opacity:1;}
+  .prod-card .pc-dots{position:absolute;left:0;right:0;bottom:8px;z-index:3;display:flex;justify-content:center;gap:4px;pointer-events:none;opacity:0;transition:opacity .2s;}
+  .prod-card:hover .pc-dots,.prod-card.nav .pc-dots{opacity:1;}
+  .prod-card .pc-dots i{width:6px;height:6px;border-radius:50%;background:rgba(0,0,0,.22);}
+  .prod-card .pc-dots i.on{background:#E0A94A;width:14px;border-radius:3px;}
+  .prod-card.nav .pc-img .pc-img2{display:none;}
+  @media(hover:none){.prod-card .pc-nav{opacity:1;width:30px;height:30px;background:rgba(10,10,10,.55)}.prod-card .pc-dots{opacity:1}}
+  .pc-compat{font-size:.74rem;color:#4ade80;margin:-6px 0 12px;line-height:1.35;}
   .prod-card .pc-img .pc-img2{position:absolute;inset:0;opacity:0;background:#fff;transition:opacity .45s ease,transform .6s cubic-bezier(.16,1,.3,1);transform:scale(1.04);}
   @media(hover:hover){.prod-card:hover .pc-img .pc-img2{opacity:1;transform:scale(1);}}
   @media(hover:none){.prod-card .pc-img .pc-img2{display:none;}}
@@ -406,8 +418,8 @@
 </style>
 
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Cómo sé si un repuesto es compatible con mi impresora?", "acceptedAnswer": {"@type": "Answer", "text": "Cada publicación indica los modelos compatibles. También podés usar el botón «¿Qué impresora tenés?» para ver solo los repuestos de tu modelo. Si tenés dudas, escribinos por WhatsApp antes de comprar y te confirmamos cuál va."}}, {"@type": "Question", "name": "No sé qué modelo exacto de impresora tengo, ¿cómo lo averiguo?", "acceptedAnswer": {"@type": "Answer", "text": "El modelo suele estar en una etiqueta en la parte de atrás o debajo de la impresora, y también aparece en la pantalla, en el menú de información. Si no lo encontrás, mandanos una foto por WhatsApp y te ayudamos a identificarla."}}, {"@type": "Question", "name": "¿Qué diferencia hay entre un repuesto original y uno marca XPRINTED?", "acceptedAnswer": {"@type": "Answer", "text": "Los originales son de la marca de tu impresora (por ejemplo Creality o Bambu Lab). Los de marca XPRINTED son nuestra línea propia: calidad garantizada y avalada por más de 100.000 clientes, a precios muy competitivos. Además, tenés asesoramiento en línea para elegir el correcto, compra protegida por Mercado Libre y acceso a la comunidad XPRINTED. En cada publicación aclaramos de cuál se trata."}}, {"@type": "Question", "name": "¿Qué pasa si compro un repuesto que no le va a mi impresora?", "acceptedAnswer": {"@type": "Answer", "text": "Para evitarlo, te recomendamos confirmar la compatibilidad con nosotros antes de comprar. Igual, todas las compras se hacen por Mercado Libre y tienen su protección al comprador."}}, {"@type": "Question", "name": "¿Qué repuestos de una impresora 3D se gastan más?", "acceptedAnswer": {"@type": "Answer", "text": "Los que más se cambian son el nozzle (boquilla), el tubo de teflón (PTFE), la superficie de la cama, el termistor y la resistencia del hotend, los coolers y las correas. Son piezas que trabajan con calor, roce o movimiento constante, y su desgaste es normal con el uso."}}, {"@type": "Question", "name": "¿Conviene tener repuestos de reserva?", "acceptedAnswer": {"@type": "Answer", "text": "Sí. Tener a mano nozzles, un tramo de tubo de teflón y un termistor te evita tener la impresora parada esperando un envío. Son piezas chicas y económicas, y suelen ser las primeras en fallar."}}, {"@type": "Question", "name": "¿Cada cuánto hay que cambiar el nozzle?", "acceptedAnswer": {"@type": "Answer", "text": "Depende de cuánto imprimas y con qué material. Un nozzle de latón se gasta mucho más rápido con filamentos abrasivos (con fibra de carbono, glow o madera). Si notás que la extrusión sale irregular o el nozzle se tapa seguido, es momento de cambiarlo."}}, {"@type": "Question", "name": "¿Nozzle de latón o de acero endurecido?", "acceptedAnswer": {"@type": "Answer", "text": "El de latón es el estándar: transmite muy bien el calor y sirve para PLA, PETG y ABS. El de acero endurecido resiste los filamentos abrasivos, pero transmite menos el calor, así que a veces hay que subir un poco la temperatura de impresión."}}, {"@type": "Question", "name": "¿Qué diámetro de nozzle me conviene?", "acceptedAnswer": {"@type": "Answer", "text": "El de 0,4 mm es el estándar y sirve para casi todo. El de 0,2 mm da más detalle pero imprime más lento. Los de 0,6 y 0,8 mm imprimen más rápido y piezas más resistentes, con menos detalle."}}, {"@type": "Question", "name": "¿Cuándo necesito un hotend all-metal?", "acceptedAnswer": {"@type": "Answer", "text": "Cuando vas a imprimir materiales que piden más de unos 240 °C, como ABS, ASA o nylon. En los hotends con tubo de teflón hasta la boquilla, a esas temperaturas el teflón se degrada; el all-metal no tiene ese límite."}}, {"@type": "Question", "name": "¿Cómo sé si falla el termistor o la resistencia?", "acceptedAnswer": {"@type": "Answer", "text": "Si la impresora muestra temperaturas que saltan o marca errores de temperatura mínima o máxima, suele ser el termistor. Si el hotend no llega a calentar o da error de calentamiento, suele ser la resistencia o su cable."}}, {"@type": "Question", "name": "¿Qué herramientas necesito para cambiar un repuesto?", "acceptedAnswer": {"@type": "Answer", "text": "Para la mayoría alcanza con las llaves Allen y la llave para nozzle que vienen con la impresora, más una pinza. Cambiar el nozzle siempre se hace con el hotend caliente, para no dañar la rosca."}}, {"@type": "Question", "name": "¿Cómo alargo la vida útil de los repuestos?", "acceptedAnswer": {"@type": "Answer", "text": "Limpiá el nozzle y la cama con regularidad, usá la temperatura recomendada para cada filamento, guardá el filamento seco, mantené las correas bien tensas y lubricá los ejes de vez en cuando."}}, {"@type": "Question", "name": "¿Cómo compro?", "acceptedAnswer": {"@type": "Answer", "text": "Tocá el producto que necesitás y después «Ver en Mercado Libre». Todas las compras se hacen por Mercado Libre, con su protección al comprador."}}, {"@type": "Question", "name": "¿Cuánto tarda en llegar mi pedido?", "acceptedAnswer": {"@type": "Answer", "text": "Todos nuestros productos están en Mercado Envíos Full, así que se despachan rápido desde los depósitos de Mercado Libre. El plazo exacto para tu zona lo ves en la publicación antes de comprar."}}, {"@type": "Question", "name": "¿Venden por mayor?", "acceptedAnswer": {"@type": "Answer", "text": "Sí. Tenemos precios por volumen y stock dedicado para talleres, tiendas y revendedores. Completá el formulario en la sección Mayoristas y te respondemos por WhatsApp."}}]}</script>
-<link rel="stylesheet" href="/assets/xp.css?v=4">
-<script src="/assets/xp.js?v=4" defer></script>
+<link rel="stylesheet" href="/assets/xp.css?v=5">
+<script src="/assets/xp.js?v=5" defer></script>
 </head>
 <body>
 <header>
@@ -551,6 +563,7 @@
   </div>
 </section>
 
+<script src="/assets/compat.js?v=5"></script>
 <script>
 // Productos: se cargan EN VIVO desde /api/ml-products (precio y stock reales de ML).
 // Si la API falla, se muestra un aviso. Categorías inferidas desde el título.
@@ -606,36 +619,20 @@ function countByCat(cat) {
 }
 
 // Construye una tarjeta de producto
-// ── Compatibilidad por impresora: reglas sobre el título de cada publicación ──
-const UNIVERSAL_RE = /grasa|lubricante|pegamento|adhesivo|pinza|alicate|destapador|aguja|cepillo|rebarba|fibron|limpieza|soporte para filamento|tefl[oó]n ptfe|tubo de tefl[oó]n|correa|tmc2209|luz led/i;
-const PRINTER_RULES = {
-  'Creality Ender-3 Series': { inc: /ender[ -]?3(?![ -]?(v3|s1|neo))|\bmk8\b|ender series|235\s*x\s*235|resorte/i, exc: /\bv3\b|\bs1\b|neo|\bk1|\bk2|kobra|bambu|artillery|sprite|unicorn/i },
-  'Creality Ender 3 Neo / V2 Neo': { inc: /\bneo\b/i },
-  'Creality Ender 3 S1 / Pro / Plus': { inc: /ender[ -]?3[ -]?s1|\bs1\b.*ender|sprite/i, exc: /kobra|ender[ -]?5/i },
-  'Creality Ender-3 V3 / V3 Plus / V3 SE / V3 KE': { inc: /\bv3\b/i },
-  'Creality Ender-5 Series / Ender-6 / Ender-7': { inc: /ender[ -]?[567]|\bmk8\b|ender series/i, exc: /\bk1|\bk2|bambu|kobra|artillery|unicorn|\bv3\b/i },
-  'Creality K1 / K2': { inc: /\bk1|\bk2/i },
-  'Creality Hi': { inc: /\bhi\b/i },
-  'Creality CR-10 (todas)': { inc: /cr-?10|\bmk8\b/i, exc: /\bk1|bambu|kobra|artillery|unicorn/i },
-  'Creality CR-6 / CR-5 / CR-20': { inc: /cr-?6|cr-?5\b|cr-?20/i },
-  'Bambu Lab A1 / A1 Mini': { inc: /\ba1\b/i, exc: /artillery/i },
-  'Bambu Lab X1 / P1 (Series)': { inc: /bambu.*\b(x1|p1)|\b(x1|p1)\w*.*bambu|\bp1[sp]\b/i, exc: /artillery/i },
-  'Bambu Lab H2D': { inc: /h2d|h2s/i },
-  'Anycubic Kobra 3 / Kobra S1': { inc: /kobra/i },
-  'Artillery Sidewinder X1 / X2 / X3 / X4 / Genius / Genius Pro': { inc: /artillery|sidewinder|genius|hornet/i },
-  'Prusa i3': { inc: /prusa/i },
-  'Otras marcas': { inc: /anet|geeetech|tronxy|tevo|flsun|flashforge|elegoo|sparkx/i }
-};
-function fitsPrinter(title, name) {
-  const r = PRINTER_RULES[name]; if (!r) return false;
-  const t = title || '';
-  if (UNIVERSAL_RE.test(t)) return true;
-  return r.inc.test(t) && !(r.exc && r.exc.test(t));
-}
+// ── Compatibilidad por impresora: la dice la descripción de cada publicación (assets/compat.js + /api/ml-compat) ──
+function fitsPrinter(p, name) { return !!(window.xpCompat && window.xpCompat.fits(p.id, name)); }
+function printerKnown(name) { return !!(window.xpCompat && window.xpCompat.RULES[name]); }
 function prodPath(p){
   const slug = String(p.title||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
     .replace(/-\s*xprinted.*$/,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,80);
   return '/p/' + slug + '-' + String(p.id).toLowerCase();
+}
+function compatLine(p) {
+  if (!VIEW.printer || !window.xpCompat) return '';
+  const ms = window.xpCompat.matched(p.id, VIEW.printer);
+  if (ms.length) return `<div class="pc-compat">✓ Compatible con ${escapeHtml(ms.slice(0, 4).join(' / '))}${ms.length > 4 ? ' y más' : ''}</div>`;
+  if (window.xpCompat.isUniversal(p.id)) return '<div class="pc-compat">✓ Sirve para cualquier impresora</div>';
+  return '';
 }
 function productCard(p) {
   const inStock = p.stock > 0;
@@ -657,12 +654,14 @@ function productCard(p) {
         <img class="ml-img" data-item="${p.id}" src="${p.img}" alt="${escapeHtml(p.title)}" loading="lazy"
              onerror="this.style.opacity=0.15;this.onerror=null;">
         ${p.img2 ? `<img class="pc-img2" src="${p.img2}" alt="" loading="lazy" aria-hidden="true" onerror="this.remove()">` : ''}
+        ${p.pics && p.pics.length > 1 ? `<button type="button" class="pc-nav pc-prev" aria-label="Foto anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M15 18l-6-6 6-6"/></svg></button><button type="button" class="pc-nav pc-next" aria-label="Foto siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M9 6l6 6-6 6"/></svg></button><span class="pc-dots" data-pics="${p.pics.join(',')}">${p.pics.map((_, k) => `<i${k === 0 ? ' class="on"' : ''}></i>`).join('')}</span>` : ''}
         <span class="pc-stock ${inStock ? 'in' : 'out'}">${inStock ? 'STOCK' : 'AGOTADO'}</span>
         ${p.freeShip ? '<span class="pc-ship">ENVÍO GRATIS</span>' : ''}
       </div>
       <div class="pc-body">
         <div class="pc-cat">${escapeHtml(p.cat)}</div>
         <h4>${escapeHtml(p.title)}</h4>
+        ${compatLine(p)}
         ${p.reviews > 0 ? `<div class="pc-rate"><span class="pc-stars" style="--r:${(p.rating/5*100).toFixed(0)}%">★★★★★</span><b>${p.rating.toFixed(1).replace('.',',')}</b><span>(${p.reviews.toLocaleString('es-AR')})</span></div>` : ''}
         ${priceHtml}
         ${p.full ? '<div class="pc-full"><span class="pc-full-tag"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>FULL</span><span class="pc-full-txt"><b>Envío rápido</b><span>Lo envía Mercado Libre</span></span></div>' : ''}
@@ -690,7 +689,7 @@ function visibleList() {
   let list = (VIEW.cat === 'all') ? PRODUCTS.slice()
     : (VIEW.cat === MEJ_CAT) ? PRODUCTS.filter(p => isMejora(p.title))
     : PRODUCTS.filter(p => p.cat === VIEW.cat);
-  if (VIEW.printer) list = list.filter(p => fitsPrinter(p.title, VIEW.printer));
+  if (VIEW.printer) list = list.filter(p => fitsPrinter(p, VIEW.printer));
   if (VIEW.brand && BRANDS[VIEW.brand]) list = list.filter(p => BRANDS[VIEW.brand].re.test(p.title));
   if (VIEW.q) { const q = normTxt(VIEW.q); list = list.filter(p => normTxt(p.title).includes(q)); }
   if (VIEW.sort === 'precio-asc') list.sort((a,b) => a.price - b.price);
@@ -797,7 +796,9 @@ function wireFooterLinks() {
 async function loadProducts() {
   gridEl.innerHTML = '<div class="no-results">Cargando productos en vivo...</div>';
   try {
+    const compatP = window.xpCompat ? window.xpCompat.load() : Promise.resolve();
     const res = await fetch('/api/ml-products');
+    await compatP;
     if (!res.ok) throw new Error('status ' + res.status);
     const data = await res.json();
     const items = data.products || [];
@@ -818,6 +819,7 @@ async function loadProducts() {
       url: it.url,
       img: it.thumbnail,
       img2: it.img2 || '',
+      pics: Array.isArray(it.pics) ? it.pics : [],
       cat: inferCat(it.title)
     }));
 
@@ -846,14 +848,14 @@ async function loadProducts() {
       if (!chip) return;
       let pn = null;
       try { pn = localStorage.getItem('xp_printer_name'); } catch(e) {}
-      if (!pn || !PRINTER_RULES[pn]) {
+      if (!pn || !printerKnown(pn)) {
         chip.hidden = true;
         if (VIEW.printer) { VIEW.printer = ''; renderGrid(); }
         return;
       }
       if (applyFilter) VIEW.printer = pn;
       else if (VIEW.printer && VIEW.printer !== pn) VIEW.printer = pn;
-      const n = PRODUCTS.filter(p => fitsPrinter(p.title, pn)).length;
+      const n = PRODUCTS.filter(p => fitsPrinter(p, pn)).length;
       const on = VIEW.printer === pn;
       chip.classList.toggle('on', on);
       chip.innerHTML = 'Tu impresora: <b>' + escapeHtml(pn) + '</b>' +
@@ -953,6 +955,37 @@ async function loadProducts() {
   }
 }
 
+
+// ── Fotos en la tarjeta: flechas (y deslizar en el celular) sin entrar a la publicación ──
+(function(){
+  const PIC = id => 'https://http2.mlstatic.com/D_NQ_NP_2X_' + id + '-O.webp';
+  function step(card, dir) {
+    const dots = card.querySelector('.pc-dots'); if (!dots) return;
+    const ids = dots.dataset.pics.split(',');
+    let i = +(card.dataset.idx || 0);
+    i = (i + dir + ids.length) % ids.length;
+    card.dataset.idx = i; card.classList.add('nav');
+    const img = card.querySelector('.pc-img img.ml-img');
+    img.style.opacity = 0.15;
+    const pre = new Image(); pre.onload = pre.onerror = () => { img.src = pre.src; img.style.opacity = ''; }; pre.src = PIC(ids[i]);
+    new Image().src = PIC(ids[(i + 1) % ids.length]); // precarga la siguiente
+    dots.querySelectorAll('i').forEach((d, k) => d.classList.toggle('on', k === i));
+  }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('.prod-card .pc-nav'); if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    step(b.closest('.prod-card'), b.classList.contains('pc-prev') ? -1 : 1);
+  }, true);
+  let sx = 0, sy = 0, swiped = false;
+  document.addEventListener('touchstart', (e) => { const im = e.target.closest('.prod-card .pc-img'); if (!im) return; sx = e.touches[0].clientX; sy = e.touches[0].clientY; swiped = false; }, { passive: true });
+  document.addEventListener('touchend', (e) => {
+    const im = e.target.closest('.prod-card .pc-img'); if (!im) return;
+    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) { swiped = true; step(im.closest('.prod-card'), dx < 0 ? 1 : -1); }
+  }, { passive: true });
+  document.addEventListener('click', (e) => { if (swiped && e.target.closest('.prod-card .pc-img')) { e.preventDefault(); swiped = false; } }, true);
+})();
+
 // --- Init ---
 loadProducts();
 </script>
@@ -1043,7 +1076,7 @@ loadProducts();
   document.addEventListener('keydown', function(e){ if(e.key==='Escape') toggle(false); });
 })();
 </script>
-<script src="/assets/printer.js?v=4" defer></script>
+<script src="/assets/printer.js?v=5" defer></script>
 <script>
 document.querySelectorAll('.cat-faq .faq-q').forEach(function(b){b.addEventListener('click',function(){var it=b.parentElement,a=it.querySelector('.faq-a');var o=it.classList.toggle('open');a.style.maxHeight=o?a.scrollHeight+'px':'0';});});
 </script>

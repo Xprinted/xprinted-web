@@ -517,8 +517,8 @@
   .rv-p{margin-top:auto;font-family:var(--fm);font-size:.62rem;color:var(--muted);letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .rv-v{display:inline-flex;align-items:center;gap:5px;font-size:.66rem;color:#5fe08c;}
 </style>
-<link rel="stylesheet" href="/assets/xp.css?v=4">
-<script src="/assets/xp.js?v=4" defer></script>
+<link rel="stylesheet" href="/assets/xp.css?v=5">
+<script src="/assets/xp.js?v=5" defer></script>
 </head>
 <body>
 
@@ -1031,6 +1031,7 @@
   </div>
 </footer>
 
+<script src="/assets/compat.js?v=5"></script>
 <script>
 /* ============ HEADER AL SCROLLEAR ============ */
 (function(){
@@ -1215,17 +1216,24 @@ fetch('/api/ml-products')
       sessionStorage.setItem('xp_apply_printer', '1');
     } catch(e) {}
     if (window.xpRefreshPrinterBtn) window.xpRefreshPrinterBtn();
-    const chips = p.cats.map(function(c){
-      return '<a class="pr-cat" href="/catalogo.html">'+c.n+' <span class="pr-cat-n">'+c.c+'</span></a>';
-    }).join('');
-    const upg = p.mejoras>0 ? '<div class="pr-upg">Además tenemos <strong>'+p.mejoras+' mejoras / upgrades</strong> compatibles con esta impresora.</div>' : '';
     result.classList.add('has-sel');
-    result.innerHTML =
-      '<div class="pr-title">Repuestos para <b>'+p.name+'</b></div>'+
-      '<div class="pr-sub-count">'+p.total+' productos compatibles · '+p.cats.length+' categorías</div>'+
-      '<div class="pr-cats">'+chips+'</div>'+
-      upg+
-      '<div class="pr-cta"><a class="btn-main" href="/catalogo.html">Ver catálogo <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a> <a class="btn-sec" href="/asistente.html#chat">Consultar al asistente</a></div>';
+    const head = '<div class="pr-title">Repuestos para <b>'+p.name+'</b></div>';
+    const cta = '<div class="pr-cta"><a class="btn-main" href="/catalogo.html">Ver los compatibles <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a> <a class="btn-sec" href="/asistente.html#chat">Consultar al asistente</a></div>';
+    result.innerHTML = head + '<div class="pr-sub-count">Buscando los repuestos compatibles…</div>' + cta;
+    // Cantidades reales: compatibilidad escrita en cada publicación de Mercado Libre
+    Promise.all([fetch('/api/ml-products').then(r => r.json()), window.xpCompat ? window.xpCompat.load() : null]).then(([d]) => {
+      if (!window.xpCompat || !d || !d.products) return;
+      const list = d.products.filter(x => window.xpCompat.fits(x.id, p.name));
+      const MEJ = /(bmg|dual\s?-?drive|sprite|extrusor(a)? met[\u00e1a]lic|all[\s-]?metal|bi[\s-]?metal|bimetal|bloque (de )?cobre|copper|volcano|bl[\s-]?touch|cr[\s-]?touch|autonivel|skr|bigtreetech|tmc\s?\d|doble eje z|bmcu|multicolor|nebula|sonic ?pad|rueda(s)? pom|resorte(s)? reforzado|direct ?drive|silencios|mejora|upgrade)/i;
+      const cats = {}; list.forEach(x => { const c = inferCat(x.title); cats[c] = (cats[c] || 0) + 1; });
+      const order = Object.keys(cats).sort((a, b) => cats[b] - cats[a]);
+      const nMej = list.filter(x => MEJ.test(x.title)).length;
+      const chips = order.map(c => '<a class="pr-cat" href="/catalogo.html?cat=' + encodeURIComponent(c) + '">' + c + ' <span class="pr-cat-n">' + cats[c] + '</span></a>').join('');
+      const upg = nMej > 0 ? '<div class="pr-upg">Además tenemos <strong>' + nMej + ' mejoras / upgrades</strong> compatibles con esta impresora.</div>' : '';
+      result.innerHTML = head +
+        '<div class="pr-sub-count">' + (list.length ? list.length + ' productos compatibles · ' + order.length + ' categorías' : 'Todavía no tenemos repuestos cargados para esta impresora. Consultanos y te lo conseguimos.') + '</div>' +
+        '<div class="pr-cats">' + chips + '</div>' + upg + cta;
+    }).catch(() => {});
   }
 })();
 
@@ -1268,7 +1276,7 @@ fetch('/api/ml-products')
 })();
 
 </script>
-<script src="/assets/printer.js?v=4" defer></script>
+<script src="/assets/printer.js?v=5" defer></script>
 <script>
 (function(){
   var a=document.getElementById('revs-a'), b=document.getElementById('revs-b'); if(!a) return;

@@ -178,6 +178,7 @@ export default async function handler(req, res) {
               reviews: 0,
               thumbnail: img,
               img2,
+              pics: Array.isArray(it.pictures) ? it.pictures.map((p) => p.id).filter(Boolean).slice(0, 10) : [],
               url: it.permalink,
               listing_type: it.listing_type_id,
               family: it.family_name || null
