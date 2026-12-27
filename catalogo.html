@@ -246,6 +246,13 @@
   .faq-a{max-height:0;overflow:hidden;transition:max-height .3s ease;}
   .faq-a-inner{padding:0 24px 20px 54px;color:#a9a9ab;line-height:1.75;font-size:0.93rem;}
   @media(max-width:900px){.cat-faq .wrap{grid-template-columns:1fr;gap:34px}.cat-faq-head{position:static}.faq-a-inner{padding:0 18px 18px 18px}}
+  .cat-more{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:40px;}
+  .cm-info{font-family:var(--fm);font-size:.72rem;color:var(--muted);letter-spacing:.04em;}
+  .cm-bar{width:220px;height:3px;background:#222224;border-radius:3px;overflow:hidden;}
+  .cm-bar span{display:block;height:100%;background:#E0A94A;}
+  .cat-more button{margin-top:6px;background:#E0A94A;color:#0A0A0A;border:none;border-radius:10px;padding:15px 30px;font-family:var(--fb);font-weight:800;font-size:.95rem;cursor:pointer;transition:transform .15s,box-shadow .15s;}
+  .cat-more button:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(224,169,74,.25);}
+  .cat-more button small{font-weight:600;opacity:.65;margin-left:4px;}
   .pc-cat{font-family:var(--fm);font-size:0.58rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:9px;}
   .prod-card h4{font-family:var(--fb);font-weight:600;font-size:0.92rem;line-height:1.35;margin-bottom:14px;flex:1;color:#e8e8e6;
     display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
@@ -628,16 +635,30 @@ function visibleList() {
   });
   return list;
 }
-function renderGrid(cat) {
-  if (cat !== undefined) VIEW.cat = cat;
+const PAGE_SIZE = 52;
+let SHOWN = PAGE_SIZE;
+function renderGrid(cat, more) {
+  if (cat !== undefined && cat !== null) VIEW.cat = cat;
+  SHOWN = more ? SHOWN + PAGE_SIZE : PAGE_SIZE;
   const list = visibleList();
   const info = document.getElementById('cat-results');
   if (info) info.textContent = VIEW.q ? (list.length + ' resultado' + (list.length === 1 ? '' : 's') + ' para "' + VIEW.q + '"') : '';
   if (!list.length) {
+    const m0 = document.getElementById('cat-more'); if (m0) m0.innerHTML = '';
     gridEl.innerHTML = '<div class="no-results">No encontramos productos' + (VIEW.q ? ' para esa búsqueda. Probá con otra palabra o elegí otra categoría.' : ' en esta categoría por ahora.') + '</div>';
     return;
   }
-  gridEl.innerHTML = list.map(productCard).join('');
+  gridEl.innerHTML = list.slice(0, SHOWN).map(productCard).join('');
+  let moreEl = document.getElementById('cat-more');
+  if (!moreEl) {
+    moreEl = document.createElement('div'); moreEl.id = 'cat-more'; moreEl.className = 'cat-more';
+    gridEl.parentNode.insertBefore(moreEl, gridEl.nextSibling);
+    moreEl.addEventListener('click', (e) => { if (e.target.closest('button')) renderGrid(null, true); });
+  }
+  const rest = list.length - SHOWN;
+  moreEl.innerHTML = rest > 0
+    ? `<div class="cm-info">Viendo ${SHOWN} de ${list.length} productos</div><div class="cm-bar"><span style="width:${Math.round(SHOWN / list.length * 100)}%"></span></div><button type="button">Ver más productos <small>(${Math.min(rest, PAGE_SIZE)} más)</small></button>`
+    : (list.length > PAGE_SIZE ? `<div class="cm-info">Viste los ${list.length} productos</div>` : '');
 }
 
 // Marca el tab activo (o ninguno si no existe)
