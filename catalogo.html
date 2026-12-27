@@ -160,6 +160,7 @@
   .mi-chip b{color:#E0A94A;}
   .mi-chip .mi-act{font-family:var(--fm);font-size:0.68rem;color:#E0A94A;cursor:pointer;background:none;border:1px solid rgba(224,169,74,0.35);border-radius:100px;padding:5px 12px;transition:background .2s;}
   .mi-chip .mi-act:hover{background:rgba(224,169,74,0.12);}
+  .mi-chip .mi-act.sel{background:#E0A94A;color:#0A0A0A;border-color:#E0A94A;font-weight:600;}
   .mi-chip .mi-x{margin-left:auto;background:none;border:none;color:var(--muted);cursor:pointer;font-size:1rem;padding:2px 6px;}
   .cat-results{font-family:var(--fm);font-size:0.7rem;color:var(--muted);margin-bottom:14px;min-height:1em;}
   /* ── Lista de espera ── */
@@ -602,6 +603,32 @@ function countByCat(cat) {
 }
 
 // Construye una tarjeta de producto
+// ── Compatibilidad por impresora: reglas sobre el título de cada publicación ──
+const UNIVERSAL_RE = /grasa|lubricante|pegamento|adhesivo|pinza|alicate|destapador|aguja|cepillo|rebarba|fibron|limpieza|soporte para filamento|tefl[oó]n ptfe|tubo de tefl[oó]n|correa|tmc2209|luz led/i;
+const PRINTER_RULES = {
+  'Creality Ender-3 Series': { inc: /ender[ -]?3(?![ -]?(v3|s1|neo))|\bmk8\b|ender series|235\s*x\s*235|resorte/i, exc: /\bv3\b|\bs1\b|neo|\bk1|\bk2|kobra|bambu|artillery|sprite|unicorn/i },
+  'Creality Ender 3 Neo / V2 Neo': { inc: /\bneo\b/i },
+  'Creality Ender 3 S1 / Pro / Plus': { inc: /ender[ -]?3[ -]?s1|\bs1\b.*ender|sprite/i, exc: /kobra|ender[ -]?5/i },
+  'Creality Ender-3 V3 / V3 Plus / V3 SE / V3 KE': { inc: /\bv3\b/i },
+  'Creality Ender-5 Series / Ender-6 / Ender-7': { inc: /ender[ -]?[567]|\bmk8\b|ender series/i, exc: /\bk1|\bk2|bambu|kobra|artillery|unicorn|\bv3\b/i },
+  'Creality K1 / K2': { inc: /\bk1|\bk2/i },
+  'Creality Hi': { inc: /\bhi\b/i },
+  'Creality CR-10 (todas)': { inc: /cr-?10|\bmk8\b/i, exc: /\bk1|bambu|kobra|artillery|unicorn/i },
+  'Creality CR-6 / CR-5 / CR-20': { inc: /cr-?6|cr-?5\b|cr-?20/i },
+  'Bambu Lab A1 / A1 Mini': { inc: /\ba1\b/i, exc: /artillery/i },
+  'Bambu Lab X1 / P1 (Series)': { inc: /bambu.*\b(x1|p1)|\b(x1|p1)\w*.*bambu|\bp1[sp]\b/i, exc: /artillery/i },
+  'Bambu Lab H2D': { inc: /h2d|h2s/i },
+  'Anycubic Kobra 3 / Kobra S1': { inc: /kobra/i },
+  'Artillery Sidewinder X1 / X2 / X3 / X4 / Genius / Genius Pro': { inc: /artillery|sidewinder|genius|hornet/i },
+  'Prusa i3': { inc: /prusa/i },
+  'Otras marcas': { inc: /anet|geeetech|tronxy|tevo|flsun|flashforge|elegoo|sparkx/i }
+};
+function fitsPrinter(title, name) {
+  const r = PRINTER_RULES[name]; if (!r) return false;
+  const t = title || '';
+  if (UNIVERSAL_RE.test(t)) return true;
+  return r.inc.test(t) && !(r.exc && r.exc.test(t));
+}
 function prodPath(p){
   const slug = String(p.title||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
     .replace(/-\s*xprinted.*$/,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,80);
@@ -645,12 +672,13 @@ function productCard(p) {
 }
 
 // Renderiza la grilla según la categoría ('all' o un nombre de CATS)
-let VIEW = { cat: 'all', q: '', sort: 'rel' };
+let VIEW = { cat: 'all', q: '', sort: 'rel', printer: '' };
 function normTxt(s){ return (s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/-/g,' '); }
 function visibleList() {
   let list = (VIEW.cat === 'all') ? PRODUCTS.slice()
     : (VIEW.cat === MEJ_CAT) ? PRODUCTS.filter(p => isMejora(p.title))
     : PRODUCTS.filter(p => p.cat === VIEW.cat);
+  if (VIEW.printer) list = list.filter(p => fitsPrinter(p.title, VIEW.printer));
   if (VIEW.q) { const q = normTxt(VIEW.q); list = list.filter(p => normTxt(p.title).includes(q)); }
   if (VIEW.sort === 'precio-asc') list.sort((a,b) => a.price - b.price);
   else if (VIEW.sort === 'precio-desc') list.sort((a,b) => b.price - a.price);
@@ -669,7 +697,7 @@ function renderGrid(cat, more) {
   SHOWN = more ? SHOWN + PAGE_SIZE : PAGE_SIZE;
   const list = visibleList();
   const info = document.getElementById('cat-results');
-  if (info) info.textContent = VIEW.q ? (list.length + ' resultado' + (list.length === 1 ? '' : 's') + ' para "' + VIEW.q + '"') : '';
+  if (info) info.textContent = VIEW.printer && !VIEW.q ? (list.length + ' productos compatibles con ' + VIEW.printer) : VIEW.q ? (list.length + ' resultado' + (list.length === 1 ? '' : 's') + ' para "' + VIEW.q + '"') : '';
   if (!list.length) {
     const m0 = document.getElementById('cat-more'); if (m0) m0.innerHTML = '';
     gridEl.innerHTML = '<div class="no-results">No encontramos productos' + (VIEW.q ? ' para esa búsqueda. Probá con otra palabra o elegí otra categoría.' : ' en esta categoría por ahora.') + '</div>' +
@@ -801,31 +829,40 @@ async function loadProducts() {
     function renderPrinterChip(applyFilter) {
       const chip = document.getElementById('mi-chip');
       if (!chip) return;
-      let pn = null, pk = '';
-      try { pn = localStorage.getItem('xp_printer_name'); pk = localStorage.getItem('xp_printer_kw') || ''; } catch(e) {}
-      if (!pn) {
+      let pn = null;
+      try { pn = localStorage.getItem('xp_printer_name'); } catch(e) {}
+      if (!pn || !PRINTER_RULES[pn]) {
         chip.hidden = true;
-        if (applyFilter && VIEW.q) { searchEl.value = ''; VIEW.q = ''; renderGrid(); }
+        if (VIEW.printer) { VIEW.printer = ''; renderGrid(); }
         return;
       }
+      if (applyFilter) VIEW.printer = pn;
+      else if (VIEW.printer && VIEW.printer !== pn) VIEW.printer = pn;
+      const n = PRODUCTS.filter(p => fitsPrinter(p.title, pn)).length;
+      const on = VIEW.printer === pn;
+      chip.classList.toggle('on', on);
       chip.innerHTML = 'Tu impresora: <b>' + escapeHtml(pn) + '</b>' +
-        (pk ? ' <button class="mi-act" id="mi-comp">Ver compatibles</button>' : '') +
+        ' <button class="mi-act' + (on ? ' sel' : '') + '" id="mi-comp">' + (on ? '✓ Mostrando ' + n + ' compatibles · ver todo' : 'Ver compatibles (' + n + ')') + '</button>' +
         ' <button class="mi-act" id="mi-chg">Cambiar</button>' +
         ' <a class="mi-act" href="/asistente.html?q=' + encodeURIComponent('¿Qué repuestos me recomendás para mi ' + pn + '?') + '">Preguntarle a Max</a>' +
         ' <button class="mi-x" id="mi-x" aria-label="Quitar impresora">×</button>';
       chip.hidden = false;
-      const comp = document.getElementById('mi-comp');
-      if (comp) comp.addEventListener('click', () => { searchEl.value = pk; searchEl.dispatchEvent(new Event('input')); });
-      const chg = document.getElementById('mi-chg');
-      if (chg) chg.addEventListener('click', () => { if (window.xpOpenPrinterPicker) window.xpOpenPrinterPicker(); });
+      document.getElementById('mi-comp').addEventListener('click', () => {
+        VIEW.printer = VIEW.printer === pn ? '' : pn;
+        renderGrid(); renderPrinterChip(false);
+        document.getElementById('filter-tabs').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+      document.getElementById('mi-chg').addEventListener('click', () => {
+        if (window.xpOpenPrinterPicker) window.xpOpenPrinterPicker();
+        else document.getElementById('cat-search').focus();
+      });
       document.getElementById('mi-x').addEventListener('click', () => {
         try { localStorage.removeItem('xp_printer_name'); localStorage.removeItem('xp_printer_kw'); } catch(e) {}
         chip.hidden = true;
-        if (VIEW.q) { searchEl.value = ''; VIEW.q = ''; renderGrid(); }
+        VIEW.printer = ''; renderGrid();
         if (window.xpRefreshPrinterBtn) window.xpRefreshPrinterBtn();
       });
-      // Al elegir impresora desde la barra de arriba, filtramos directo lo compatible
-      if (applyFilter && pk) { searchEl.value = pk; VIEW.q = pk; document.getElementById('cat-clear').hidden = false; renderGrid(); }
+      if (applyFilter) renderGrid();
     }
     let applyOnLoad = false;
     try { if (sessionStorage.getItem('xp_apply_printer') === '1') { applyOnLoad = true; sessionStorage.removeItem('xp_apply_printer'); } } catch(e) {}

@@ -1085,6 +1085,7 @@ fetch('/api/ml-products')
     try {
       localStorage.setItem('xp_printer_name', p.name);
       localStorage.setItem('xp_printer_kw', KW[p.name] || '');
+      sessionStorage.setItem('xp_apply_printer', '1');
     } catch(e) {}
     if (window.xpRefreshPrinterBtn) window.xpRefreshPrinterBtn();
     const chips = p.cats.map(function(c){
