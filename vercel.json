@@ -12,6 +12,9 @@
     },
     "api/sitemap.js": {
       "maxDuration": 60
+    },
+    "api/ml-compat.js": {
+      "maxDuration": 60
     }
   },
   "crons": [
