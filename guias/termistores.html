@@ -257,6 +257,8 @@
   .mob-menu .mm-ml .ml-ico{width:21px;height:auto;}
   .mob-menu .mm-ml{display:flex;align-items:center;gap:10px;}
 </style>
+<link rel="stylesheet" href="/assets/xp.css">
+<script src="/assets/xp.js" defer></script>
 </head>
 <body>
 
@@ -605,6 +607,7 @@
         <a href="/catalogo.html">Catálogo</a>
         <a href="/comunidad.html">Comunidad</a>
         <a href="/faq.html">FAQ</a>
+        <a href="/mayoristas.html">Mayoristas</a>
         <a href="/contacto.html">Contacto</a>
         <a href="https://www.mercadolibre.com.ar/tienda/xprinted" target="_blank" rel="noopener">Mercado Libre</a>
       </div>
@@ -616,66 +619,6 @@
   </div>
 </footer>
 
-<script>
-// Termistores & Resistencias — subconjunto del catálogo (mismos datos que la home).
-const PRODUCTS = [{"id": "MLA2017682688", "title": "Termistor 100k 3950ntc Ender-3 / Pro / V2", "stock": 46, "price": 4499.99, "url": "https://articulo.mercadolibre.com.ar/-MLA2017682688-", "img": "https://http2.mlstatic.com/D_NQ_NP_2X_2017682688-F.jpg", "cat": "Termistores & Resistencias"}, {"id": "MLA1972838648", "title": "Resistencia Ceramica Ender K1 / K1c / K1 Max / Ke", "stock": 26, "price": 11999.99, "url": "https://articulo.mercadolibre.com.ar/-MLA1972838648-", "img": "https://http2.mlstatic.com/D_NQ_NP_2X_1972838648-F.jpg", "cat": "Termistores & Resistencias"}, {"id": "MLA1974096080", "title": "Kit Resistencia + Termistor Ender-3 S1 / S1 Pro", "stock": 6, "price": 10999.99, "url": "https://articulo.mercadolibre.com.ar/-MLA1974096080-", "img": "https://http2.mlstatic.com/D_NQ_NP_2X_1974096080-F.jpg", "cat": "Termistores & Resistencias"}, {"id": "MLA1464639997", "title": "Termistor Ender-3 V3 Ke / K1c / K1 / K1 Max", "stock": 20, "price": 8999.99, "url": "https://articulo.mercadolibre.com.ar/-MLA1464639997-", "img": "https://http2.mlstatic.com/D_NQ_NP_2X_1464639997-F.jpg", "cat": "Termistores & Resistencias"}, {"id": "MLA1974040968", "title": "Bloque Calefactor Ender-3 S1 / S1 Pro / S1 Plus", "stock": 3, "price": 5999.99, "url": "https://articulo.mercadolibre.com.ar/-MLA1974040968-", "img": "https://http2.mlstatic.com/D_NQ_NP_2X_1974040968-F.jpg", "cat": "Termistores & Resistencias"}, {"id": "MLA1670514193", "title": "Termistor Sensor Para Artillery X3 / X4 Series", "stock": 20, "price": 9799.99, "url": "https://articulo.mercadolibre.com.ar/-MLA1670514193-", "img": "https://http2.mlstatic.com/D_NQ_NP_2X_1670514193-F.jpg", "cat": "Termistores & Resistencias"}];
-
-const gridEl = document.getElementById('prod-grid');
-const imgCache = {};
-const urlCache = {};
-
-function formatPrice(p){ return '$' + Math.round(p).toLocaleString('es-AR'); }
-function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-
-function productCard(p){
-  const inStock = p.stock > 0;
-  const img = imgCache[p.id] || p.img;
-  const href = urlCache[p.id] || p.url;
-  return `
-    <a class="prod-card" data-id="${p.id}" href="${href}" target="_blank" rel="noopener">
-      <div class="pc-img">
-        <img class="ml-img" data-item="${p.id}" src="${img}" alt="${escapeHtml(p.title)}" loading="lazy"
-             onerror="this.style.opacity=0.15;this.onerror=null;">
-        <span class="pc-stock ${inStock ? 'in' : 'out'}">${inStock ? 'STOCK' : 'AGOTADO'}</span>
-      </div>
-      <div class="pc-body">
-        <div class="pc-cat">${escapeHtml(p.cat)}</div>
-        <h4>${escapeHtml(p.title)}</h4>
-        <div class="pc-price">${formatPrice(p.price)}</div>
-        <div class="pc-go">Ver en Mercado Libre
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </div>
-      </div>
-    </a>`;
-}
-
-function renderGrid(){
-  gridEl.innerHTML = PRODUCTS.map(productCard).join('');
-}
-
-async function preloadMLData(){
-  try{
-    const res = await fetch('/api/ml-images');
-    if(!res.ok) return;
-    const data = await res.json();
-    Object.entries(data).forEach(([id,item]) => {
-      if(item.thumbnail) imgCache[id] = item.thumbnail;
-      if(item.permalink) urlCache[id] = item.permalink;
-    });
-  }catch(e){ return; }
-  document.querySelectorAll('.ml-img').forEach(img => {
-    const id = img.dataset.item;
-    if(imgCache[id]){ img.src = imgCache[id]; img.style.opacity = 1; }
-  });
-  document.querySelectorAll('.prod-card[data-id]').forEach(card => {
-    const id = card.dataset.id;
-    if(urlCache[id]) card.href = urlCache[id];
-  });
-}
-
-renderGrid();
-preloadMLData();
-</script>
 
 <script>
 (function(){

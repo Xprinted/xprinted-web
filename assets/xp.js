@@ -1,0 +1,105 @@
+/* xp.js — sello de confianza (reputación ML en vivo), newsletter y productos en vivo en las guías */
+(function () {
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); };
+  var money = function (n) { return '$' + Number(n).toLocaleString('es-AR', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }); };
+  var ICON = {
+    medal: '<svg viewBox="0 0 24 24" fill="none" stroke="#E0A94A" stroke-width="2"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/></svg>',
+    star: '<svg viewBox="0 0 24 24" fill="#E0A94A"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>',
+    box: '<svg viewBox="0 0 24 24" fill="none" stroke="#9a9a9c" stroke-width="2"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>',
+    bolt: '<svg viewBox="0 0 24 24" fill="#00a650"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
+    shield: '<svg viewBox="0 0 24 24" fill="none" stroke="#4ec87a" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>'
+  };
+
+  // ── 1. Sello de confianza arriba de todo ──
+  function trustBar() {
+    var header = document.querySelector('header');
+    if (!header || document.querySelector('.xp-trust')) return;
+    var bar = document.createElement('div');
+    bar.className = 'xp-trust';
+    var base = [
+      '<span class="xp-trust-it">' + ICON.box + '<b>+100.000 ventas</b> en 8 años</span>',
+      '<span class="xp-trust-sep xp-trust-hide-m"></span><span class="xp-trust-it xp-trust-hide-m">' + ICON.bolt + 'Envíos <b>Full</b> a todo el país</span>',
+      '<span class="xp-trust-sep xp-trust-hide-m"></span><span class="xp-trust-it xp-trust-hide-m">' + ICON.shield + '<b>Tienda oficial</b> en Mercado Libre</span>'
+    ];
+    var render = function (pre) { bar.innerHTML = '<div class="xp-trust-in">' + pre.concat(base).join('') + '</div>'; };
+    render([]);
+    header.parentNode.insertBefore(bar, header);
+    fetch('/api/ml-reputation').then(function (r) { return r.json(); }).then(function (d) {
+      var pre = [];
+      if (d && d.medal) pre.push('<span class="xp-trust-it xp-trust-medal">' + ICON.medal + '<b>' + esc(d.medal) + '</b></span><span class="xp-trust-sep"></span>');
+      if (d && typeof d.positive === 'number') pre.push('<span class="xp-trust-it">' + ICON.star + '<b>' + String(d.positive).replace('.', ',') + '%</b> calificaciones positivas</span><span class="xp-trust-sep xp-trust-hide-m"></span>');
+      if (pre.length) render(pre);
+    }).catch(function () {});
+  }
+
+  // ── 2. Newsletter antes del footer ──
+  function newsletter() {
+    var footer = document.querySelector('footer');
+    if (!footer || document.querySelector('.xp-news')) return;
+    var sec = document.createElement('section');
+    sec.className = 'xp-news';
+    sec.innerHTML = '<div class="xp-news-in"><div><div class="xp-news-k">NOVEDADES Y OFERTAS</div>' +
+      '<h3>Enterate primero<br><em>de lo que llega.</em></h3>' +
+      '<p>Ofertas, ingresos de stock y productos nuevos para tu impresora, directo a tu mail. Sin spam: solo cuando hay algo que vale la pena.</p></div>' +
+      '<div><form class="xp-news-form" novalidate><input type="email" name="email" placeholder="Tu email" autocomplete="email" aria-label="Tu email" required>' +
+      '<button type="submit">Suscribirme</button></form>' +
+      '<div class="xp-news-msg" aria-live="polite"></div><div class="xp-news-legal">Podés darte de baja cuando quieras desde el link de cada mail.</div></div></div>';
+    footer.parentNode.insertBefore(sec, footer);
+    var form = sec.querySelector('form'), msg = sec.querySelector('.xp-news-msg'), btn = form.querySelector('button');
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var email = form.email.value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { msg.textContent = 'Revisá el email.'; msg.className = 'xp-news-msg err'; return; }
+      btn.disabled = true;
+      fetch('/api/newsletter', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email, page: location.pathname }) })
+        .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+        .then(function () { msg.textContent = '¡Listo! Ya estás suscripto.'; msg.className = 'xp-news-msg ok'; form.reset(); if (window.gtag) gtag('event', 'newsletter_signup'); })
+        .catch(function () { msg.textContent = 'No pudimos anotarte. Probá de nuevo en un rato.'; msg.className = 'xp-news-msg err'; })
+        .then(function () { btn.disabled = false; });
+    });
+  }
+
+  // ── 3. Productos en vivo dentro de las guías ──
+  var GUIDES = {
+    '/guias/hotends.html':     { re: /hotend/i, q: 'hotend' },
+    '/guias/nozzles.html':     { re: /nozzle|boquilla/i, q: 'nozzle' },
+    '/guias/camas.html':       { re: /\bcama\b|base magn|plataforma de vidrio/i, q: 'cama' },
+    '/guias/termistores.html': { re: /termistor|resistencia|calefactor|calentador/i, q: 'termistor' },
+    '/guias/acoples.html':     { re: /acople|teflon|tefl[oó]n|ptfe|racor|capricorn/i, q: 'acople' },
+    '/guias/coolers.html':     { re: /cooler|ventilador|\bfan\b/i, q: 'cooler' }
+  };
+  function card(p) {
+    var inStock = p.stock > 0;
+    var price = typeof p.sale_price === 'number' ? p.sale_price : p.price;
+    var old = p.list_price && p.list_price > price ? '<span class="xp-old">' + money(p.list_price) + '</span>' : '';
+    return '<a class="prod-card" href="' + esc(p.url) + '" target="_blank" rel="noopener">' +
+      '<div class="pc-img"><img src="' + esc(p.thumbnail) + '" alt="' + esc(p.title) + '" loading="lazy" onerror="this.style.opacity=0.15;this.onerror=null;">' +
+      '<span class="pc-stock ' + (inStock ? 'in' : 'out') + '">' + (inStock ? 'STOCK' : 'AGOTADO') + '</span></div>' +
+      '<div class="pc-body"><div class="pc-cat">' + (p.full ? 'ENVÍO FULL' : 'EN MERCADO LIBRE') + '</div><h4>' + esc(p.title) + '</h4>' +
+      '<div class="pc-price">' + old + money(price) + '</div>' +
+      '<div class="pc-go">Ver en Mercado Libre <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div></div></a>';
+  }
+  function liveGuides() {
+    var cfg = GUIDES[location.pathname.replace(/\/$/, '')];
+    var grid = document.getElementById('prod-grid');
+    if (!cfg || !grid) return;
+    grid.innerHTML = '<div class="xp-live-empty">Cargando productos en vivo…</div>';
+    var allLink = document.querySelector('#productos .link-all');
+    if (allLink) { allLink.href = '/catalogo.html?q=' + encodeURIComponent(cfg.q); allLink.removeAttribute('target'); allLink.firstChild.textContent = 'Ver todos en el catálogo '; }
+    fetch('/api/ml-products').then(function (r) { return r.json(); }).then(function (d) {
+      var list = (d.products || []).filter(function (p) { return cfg.re.test(p.title || ''); });
+      list.sort(function (a, b) { return ((b.stock > 0) - (a.stock > 0)) || ((b.sold || 0) - (a.sold || 0)); });
+      var shown = list.slice(0, 8);
+      if (!shown.length) { grid.innerHTML = '<div class="xp-live-empty">Mirá todos los productos en el <a href="/catalogo.html" style="color:#E0A94A">catálogo</a>.</div>'; return; }
+      grid.innerHTML = shown.map(card).join('');
+      if (list.length > shown.length) {
+        var more = document.createElement('div'); more.className = 'xp-live-more';
+        more.innerHTML = '<a href="/catalogo.html?q=' + encodeURIComponent(cfg.q) + '">Ver los ' + list.length + ' productos en el catálogo →</a>';
+        grid.parentNode.insertBefore(more, grid.nextSibling);
+      }
+    }).catch(function () { grid.innerHTML = '<div class="xp-live-empty">Mirá todos los productos en el <a href="/catalogo.html" style="color:#E0A94A">catálogo</a>.</div>'; });
+  }
+
+  function init() { trustBar(); newsletter(); liveGuides(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();

@@ -6,12 +6,28 @@
     },
     "api/ml-products.js": {
       "maxDuration": 60
+    },
+    "api/p.js": {
+      "maxDuration": 20
+    },
+    "api/sitemap.js": {
+      "maxDuration": 60
     }
   },
   "crons": [
     {
       "path": "/api/waitlist-check",
       "schedule": "0 13 * * *"
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/p/:slug",
+      "destination": "/api/p?slug=:slug"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/sitemap"
     }
   ]
 }

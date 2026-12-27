@@ -1,0 +1,156 @@
+// api/p.js — Página propia de cada producto (/p/<slug>-mla123…), generada en el servidor para que Google la indexe.
+// Trae de Mercado Libre: título, precio real, stock, fotos, ficha técnica y descripción. El botón lleva a la publicación.
+import { getToken, mlGet, productPath } from './_ml.js';
+
+const SITE = 'https://xprinted.com.ar';
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const money = (n) => '$' + Number(n).toLocaleString('es-AR', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
+const SKIP_ATTR = /GTIN|SKU|PACKAGE|SHIPMENT|HAZMAT|EXCLUSIVE|^IS_|_REASON|SALE_FORMAT|ITEM_CONDITION|LINE$|^MODEL_FAMILY|ADDITIONAL_INFO_REQUIRED|PRODUCT_DATA_SOURCE/;
+
+function notFound(res) {
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.setHeader('Cache-Control', 's-maxage=300');
+  return res.status(404).send(`<!DOCTYPE html><html lang="es"><meta charset="utf-8"><meta name="robots" content="noindex"><title>Producto no encontrado — XPRINTED</title><body style="background:#0A0A0A;color:#F0F0EE;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;text-align:center"><div><h2>No encontramos este producto</h2><p style="color:#9a9a9c">Puede que ya no esté publicado.</p><a href="/catalogo.html" style="color:#E0A94A">Ver el catálogo completo →</a></div></body></html>`);
+}
+
+export default async function handler(req, res) {
+  const slug = String(req.query.slug || '');
+  const m = slug.match(/mla-?(\d{6,})$/i);
+  if (!m) return notFound(res);
+  const id = 'MLA' + m[1];
+
+  let token = null;
+  try { token = await getToken(); } catch (e) { /* sigue sin token */ }
+  const it = await mlGet(`/items/${id}`, token);
+  if (!it || !it.id || it.status === 'closed' || it.status === 'inactive') return notFound(res);
+
+  // Redirige a la URL canónica si el slug no coincide (evita duplicados en Google)
+  const canonPath = productPath({ title: it.title, id: it.id });
+  if (`/p/${slug}` !== canonPath) { res.setHeader('Location', canonPath); return res.status(301).end(); }
+
+  const [desc, sp] = await Promise.all([
+    mlGet(`/items/${id}/description`, token),
+    mlGet(`/items/${id}/sale_price?context=channel_marketplace`, token)
+  ]);
+  const price = sp && typeof sp.amount === 'number' ? sp.amount : it.price;
+  const listPrice = sp && sp.regular_amount > price ? sp.regular_amount : null;
+  const stock = it.available_quantity || 0;
+  const inStock = it.status === 'active' && stock > 0;
+  const full = it.shipping && it.shipping.logistic_type === 'fulfillment';
+  const pics = (it.pictures || []).map((p) => p.id ? `https://http2.mlstatic.com/D_NQ_NP_2X_${p.id}-O.webp` : (p.secure_url || p.url)).filter(Boolean).slice(0, 10);
+  if (!pics.length && it.thumbnail) pics.push(it.thumbnail.replace('http://', 'https://'));
+  const attrs = (it.attributes || []).filter((a) => a.value_name && !SKIP_ATTR.test(a.id || '')).slice(0, 24);
+  const brand = ((it.attributes || []).find((a) => a.id === 'BRAND') || {}).value_name || 'XPRINTED';
+  const descTxt = (desc && desc.plain_text) ? desc.plain_text.trim() : '';
+  const descHtml = descTxt ? esc(descTxt).replace(/\r/g, '').replace(/\n*^-{10,}$\n*/gm, '<hr>').replace(/^(<hr>)+|(<hr>)+$/g, '').replace(/\n{3,}/g, '\n\n').replace(/\n/g, '<br>') : '';
+  const shortDesc = (descTxt.replace(/-{5,}/g, ' ').replace(/\s+/g, ' ').trim() || it.title).slice(0, 155);
+  const url = SITE + canonPath;
+  const off = listPrice ? Math.round((1 - price / listPrice) * 100) : 0;
+  const wa = 'https://wa.me/5491171585143?text=' + encodeURIComponent(`Hola XPRINTED, tengo una consulta sobre: ${it.title} (${it.id})`);
+
+  const ld = {
+    '@context': 'https://schema.org', '@type': 'Product', name: it.title, sku: it.id, image: pics, description: shortDesc,
+    brand: { '@type': 'Brand', name: brand },
+    offers: { '@type': 'Offer', url, priceCurrency: 'ARS', price: Number(price).toFixed(2), itemCondition: 'https://schema.org/NewCondition',
+      availability: inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock', seller: { '@type': 'Organization', name: 'XPRINTED' } }
+  };
+  const crumbs = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Inicio', item: SITE + '/' },
+    { '@type': 'ListItem', position: 2, name: 'Catálogo', item: SITE + '/catalogo.html' },
+    { '@type': 'ListItem', position: 3, name: it.title, item: url } ] };
+
+  const html = `<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${esc(it.title)} | XPRINTED</title>
+<meta name="description" content="${esc(shortDesc)}">
+<link rel="canonical" href="${url}">
+<link rel="icon" type="image/png" href="/assets/logo_icon.png">
+<meta property="og:type" content="product"><meta property="og:title" content="${esc(it.title)}"><meta property="og:description" content="${esc(shortDesc)}">
+<meta property="og:url" content="${url}"><meta property="og:image" content="${esc(pics[0] || SITE + '/assets/og-home.png')}"><meta property="og:site_name" content="XPRINTED"><meta property="og:locale" content="es_AR">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
+<script type="application/ld+json">${JSON.stringify(crumbs).replace(/</g, '\\u003c')}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/xp.css"><script src="/assets/xp.js" defer></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZS864LCLVT"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}try{if(localStorage.getItem('xp_noga')!=='1'){gtag('js',new Date());gtag('config','G-ZS864LCLVT');}}catch(e){}</script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0A0A0A;--bg2:#111113;--line:#222224;--white:#F0F0EE;--muted:#8A8A8C;--gold:#E0A94A;--fd:'Barlow Condensed',sans-serif;--fb:'Inter',sans-serif;--fm:'JetBrains Mono',monospace}
+body{background:var(--bg);color:var(--white);font-family:var(--fb);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+header{position:sticky;top:0;z-index:100;background:rgba(10,10,10,.85);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+nav{max-width:1200px;margin:0 auto;padding:0 40px;height:68px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.logo{display:flex;align-items:center;gap:9px;font-family:var(--fd);font-weight:900;font-size:1.35rem;letter-spacing:.02em}.logo img{height:22px}
+.nav-links{display:flex;gap:26px;font-size:.9rem;color:#c8c8ca}.nav-links a:hover{color:#fff}
+.nav-cta{background:#FFE600;color:#2D3277;font-weight:700;font-size:.85rem;padding:10px 16px;border-radius:6px;display:flex;align-items:center;gap:7px}.nav-cta img{height:16px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 40px}
+.crumbs{font-family:var(--fm);font-size:.68rem;color:var(--muted);letter-spacing:.06em;padding:26px 0 18px;text-transform:uppercase}.crumbs a:hover{color:var(--white)}
+.pp{display:grid;grid-template-columns:1.05fr 1fr;gap:48px;padding-bottom:60px}
+.gal-main{background:#fff;border-radius:14px;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.gal-main img{max-width:92%;max-height:92%;object-fit:contain}
+.gal-th{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.gal-th button{width:66px;height:66px;background:#fff;border:2px solid transparent;border-radius:8px;cursor:pointer;padding:4px}
+.gal-th button.on{border-color:var(--gold)}.gal-th img{width:100%;height:100%;object-fit:contain}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.bd{font-family:var(--fm);font-size:.62rem;font-weight:600;letter-spacing:.06em;padding:5px 10px;border-radius:100px;background:#17171a;border:1px solid #2a2a2c}
+.bd.in{color:#5fe08c}.bd.out{color:#ff8080}.bd.brand{color:var(--gold)}
+h1{font-family:var(--fb);font-weight:700;font-size:clamp(1.5rem,2.6vw,2.1rem);line-height:1.2}
+.price-box{margin:22px 0 6px}
+.old{color:#6a6a6c;text-decoration:line-through;font-size:1rem;margin-right:8px}.offp{background:#00a650;color:#fff;font-weight:700;font-size:.78rem;padding:3px 8px;border-radius:5px}
+.price{font-family:var(--fb);font-weight:700;font-size:2.6rem;letter-spacing:-.02em;margin-top:4px}
+.stockline{color:var(--muted);font-size:.88rem;margin-bottom:18px}
+.full{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:linear-gradient(90deg,rgba(0,166,80,.16),rgba(0,166,80,.04));border:1px solid rgba(0,166,80,.32);margin-bottom:20px}
+.full-tag{display:inline-flex;align-items:center;gap:3px;background:#00a650;color:#fff;font-weight:900;font-style:italic;font-size:.8rem;padding:4px 9px 4px 7px;border-radius:5px}.full-tag svg{width:12px;height:12px;fill:#fff}
+.full b{color:#5fe08c;font-size:.85rem}.full span.s{color:var(--muted);font-size:.78rem;display:block}
+.btn-ml{display:flex;align-items:center;justify-content:center;gap:9px;background:#FFE600;color:#2D3277;font-weight:800;font-size:1.02rem;padding:17px;border-radius:10px}.btn-ml img{height:20px}
+.btn-wa{display:flex;align-items:center;justify-content:center;gap:9px;border:1px solid #2a2a2c;color:var(--white);font-weight:600;font-size:.92rem;padding:14px;border-radius:10px;margin-top:10px}.btn-wa:hover{border-color:#25D366;color:#25D366}
+.trust{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:22px}
+.trust div{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:.76rem;color:var(--muted);line-height:1.4}.trust b{display:block;color:var(--white);font-size:.82rem;margin-bottom:2px}
+.sec{border-top:1px solid var(--line);padding:48px 0}
+.sec h2{font-family:var(--fd);font-weight:900;font-size:2rem;text-transform:uppercase;margin-bottom:20px}
+.ficha{display:grid;grid-template-columns:1fr 1fr;gap:0 40px}
+.ficha div{display:flex;justify-content:space-between;gap:16px;padding:13px 0;border-bottom:1px solid var(--line);font-size:.9rem}
+.ficha span{color:var(--muted)}.ficha b{font-weight:600;text-align:right}
+.desc{color:#c4c4c6;font-size:.95rem;line-height:1.75;max-width:860px}.desc hr{border:none;border-top:1px solid var(--line);margin:14px 0}
+footer{border-top:1px solid var(--line);padding:30px 0;color:#555;font-family:var(--fm);font-size:.68rem}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}footer a:hover{color:var(--white)}
+@media(max-width:900px){nav{padding:0 20px}.nav-links{display:none}.wrap{padding:0 20px}.pp{grid-template-columns:1fr;gap:26px}.ficha{grid-template-columns:1fr}.trust{grid-template-columns:1fr}}
+</style></head>
+<body>
+<header><nav>
+  <a href="/" class="logo"><img src="/assets/logo_icon.png" alt="">XPRINTED</a>
+  <div class="nav-links"><a href="/catalogo.html">Catálogo</a><a href="/mejoras.html">Mejoras</a><a href="/guias.html">Guías</a><a href="/asistente.html">Asistente 3D</a><a href="/mayoristas.html">Mayoristas</a><a href="/contacto.html">Contacto</a></div>
+  <a class="nav-cta" href="https://www.mercadolibre.com.ar/tienda/xprinted" target="_blank" rel="noopener"><img src="/assets/ml-logo.png" alt="">Ver en Mercado Libre</a>
+</nav></header>
+<main class="wrap">
+  <div class="crumbs"><a href="/">Inicio</a> / <a href="/catalogo.html">Catálogo</a> / ${esc(it.id)}</div>
+  <div class="pp">
+    <div>
+      <div class="gal-main"><img id="gal-img" src="${esc(pics[0] || '')}" alt="${esc(it.title)}"></div>
+      ${pics.length > 1 ? `<div class="gal-th">${pics.map((p, i) => `<button class="${i ? '' : 'on'}" data-src="${esc(p)}" aria-label="Foto ${i + 1}"><img src="${esc(p)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
+    </div>
+    <div>
+      <div class="badges"><span class="bd ${inStock ? 'in' : 'out'}">● ${inStock ? 'EN STOCK' : 'SIN STOCK'}</span><span class="bd brand">${esc(brand.toUpperCase())}</span></div>
+      <h1>${esc(it.title)}</h1>
+      <div class="price-box">${listPrice ? `<span class="old">${money(listPrice)}</span><span class="offp">${off}% OFF</span>` : ''}<div class="price">${money(price)}</div></div>
+      <div class="stockline">${inStock ? (stock > 1 ? `${stock} unidades disponibles` : 'Última unidad disponible') : 'Sin stock por el momento'}</div>
+      ${full ? `<div class="full"><span class="full-tag"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>FULL</span><span><b>Envío rápido</b><span class="s">Lo envía Mercado Libre</span></span></div>` : ''}
+      <a class="btn-ml" href="${esc(it.permalink)}" target="_blank" rel="noopener" onclick="window.gtag&&gtag('event','click_ml',{item_id:'${esc(it.id)}'})"><img src="/assets/ml-logo.png" alt="">Comprar en Mercado Libre</a>
+      <a class="btn-wa" href="${esc(wa)}" target="_blank" rel="noopener">¿Dudas de compatibilidad? Consultanos por WhatsApp</a>
+      <div class="trust"><div><b>Compra protegida</b>Por Mercado Libre</div><div><b>+100.000 ventas</b>8 años vendiendo</div><div><b>Importación directa</b>Precio de importador</div></div>
+    </div>
+  </div>
+  ${attrs.length ? `<section class="sec"><h2>Ficha técnica</h2><div class="ficha">${attrs.map((a) => `<div><span>${esc(a.name)}</span><b>${esc(a.value_name)}</b></div>`).join('')}</div></section>` : ''}
+  ${descHtml ? `<section class="sec"><h2>Descripción</h2><div class="desc">${descHtml}</div></section>` : ''}
+</main>
+<footer><div class="wrap"><span>© XPRINTED ${new Date().getFullYear()} · Repuestos para impresoras 3D</span><span><a href="/catalogo.html">Catálogo</a> · <a href="/faq.html">Preguntas frecuentes</a> · <a href="/mayoristas.html">Mayoristas</a> · <a href="/contacto.html">Contacto</a></span></div></footer>
+<script>document.querySelectorAll('.gal-th button').forEach(function(b){b.addEventListener('click',function(){document.getElementById('gal-img').src=b.dataset.src;document.querySelectorAll('.gal-th button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');});});</script>
+</body></html>`;
+
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.setHeader('Cache-Control', 's-maxage=1800, stale-while-revalidate=86400');
+  return res.status(200).send(html);
+}

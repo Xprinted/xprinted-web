@@ -257,6 +257,8 @@
   .mob-menu .mm-ml .ml-ico{width:21px;height:auto;}
   .mob-menu .mm-ml{display:flex;align-items:center;gap:10px;}
 </style>
+<link rel="stylesheet" href="/assets/xp.css">
+<script src="/assets/xp.js" defer></script>
 </head>
 <body>
 
@@ -627,6 +629,7 @@
         <a href="/catalogo.html">Catálogo</a>
         <a href="/comunidad.html">Comunidad</a>
         <a href="/faq.html">FAQ</a>
+        <a href="/mayoristas.html">Mayoristas</a>
         <a href="/contacto.html">Contacto</a>
         <a href="https://www.mercadolibre.com.ar/tienda/xprinted" target="_blank" rel="noopener">Mercado Libre</a>
       </div>
@@ -638,66 +641,6 @@
   </div>
 </footer>
 
-<script>
-// Hotends & Extrusores — subconjunto del catálogo (mismos datos que la home).
-const PRODUCTS = [{"id": "MLA1971174266", "title": "Hotend Para Bambu Lab A1 / A1 Mini 0.4mm + Nozzle", "stock": 44, "price": 33000.0, "url": "https://articulo.mercadolibre.com.ar/-MLA1971174266-", "img": "https://http2.mlstatic.com/D_NQ_NP_2X_1971174266-F.jpg", "cat": "Hotends & Extrusores"}, {"id": "MLA1454494281", "title": "Kit Hotend Completo Tipo Ender 3 V3 Ke", "stock": 31, "price": 33099.99, "url": "https://articulo.mercadolibre.com.ar/-MLA1454494281-", "img": "https://http2.mlstatic.com/D_NQ_NP_2X_1454494281-F.jpg", "cat": "Hotends & Extrusores"}, {"id": "MLA2028408246", "title": "Hotend Ender 3 / V2 / Pro + Nozzles De Regalo", "stock": 44, "price": 11999.99, "url": "https://articulo.mercadolibre.com.ar/-MLA2028408246-", "img": "https://http2.mlstatic.com/D_NQ_NP_2X_2028408246-F.jpg", "cat": "Hotends & Extrusores"}, {"id": "MLA1970289480", "title": "Kit Hotend Completo Ender-3 V3 / V3 Plus", "stock": 20, "price": 33000.0, "url": "https://articulo.mercadolibre.com.ar/-MLA1970289480-", "img": "https://http2.mlstatic.com/D_NQ_NP_2X_1970289480-F.jpg", "cat": "Hotends & Extrusores"}, {"id": "MLA1454526205", "title": "Hotend Volcano Artillery X1 / X2 / Genius / Pro", "stock": 29, "price": 21499.99, "url": "https://articulo.mercadolibre.com.ar/-MLA1454526205-", "img": "https://http2.mlstatic.com/D_NQ_NP_2X_1454526205-F.jpg", "cat": "Hotends & Extrusores"}, {"id": "MLA1454538677", "title": "Hotend Sprite Ender 3-s1 / Pro / Cr10 Smart Pro", "stock": 11, "price": 39999.99, "url": "https://articulo.mercadolibre.com.ar/-MLA1454538677-", "img": "https://http2.mlstatic.com/D_NQ_NP_2X_1454538677-F.jpg", "cat": "Hotends & Extrusores"}, {"id": "MLA1932106406", "title": "Kit Completo Hotend Mk8 Cr10 Ender 3 / V2 / Pro", "stock": 30, "price": 33000.01, "url": "https://articulo.mercadolibre.com.ar/-MLA1932106406-", "img": "https://http2.mlstatic.com/D_NQ_NP_2X_1932106406-F.jpg", "cat": "Hotends & Extrusores"}, {"id": "MLA1477085517", "title": "Kit Hotend Completo Ender K1c / K1 / K1 Max", "stock": 4, "price": 33000.0, "url": "https://articulo.mercadolibre.com.ar/-MLA1477085517-", "img": "https://http2.mlstatic.com/D_NQ_NP_2X_1477085517-F.jpg", "cat": "Hotends & Extrusores"}, {"id": "MLA2188795370", "title": "Kit Completo De Mejora De Hotend Ender Series", "stock": 10, "price": 24999.99, "url": "https://articulo.mercadolibre.com.ar/-MLA2188795370-", "img": "https://http2.mlstatic.com/D_NQ_NP_2X_2188795370-F.jpg", "cat": "Hotends & Extrusores"}, {"id": "MLA2205958350", "title": "Hotend Completo Original Creality Ender-3 V2", "stock": 5, "price": 84999.99, "url": "https://articulo.mercadolibre.com.ar/-MLA2205958350-", "img": "https://http2.mlstatic.com/D_NQ_NP_2X_2205958350-F.jpg", "cat": "Hotends & Extrusores"}, {"id": "MLA1454500137", "title": "Kit Completo Extrusor Directo Ender-3 / V2 / Pro", "stock": 15, "price": 92999.99, "url": "https://articulo.mercadolibre.com.ar/-MLA1454500137-", "img": "https://http2.mlstatic.com/D_NQ_NP_2X_1454500137-F.jpg", "cat": "Hotends & Extrusores"}, {"id": "MLA1973825724", "title": "Hotend Extrusor Cr6-se / Cr6-max / Cr-5 Pro", "stock": 2, "price": 21999.99, "url": "https://articulo.mercadolibre.com.ar/-MLA1973825724-", "img": "https://http2.mlstatic.com/D_NQ_NP_2X_1973825724-F.jpg", "cat": "Hotends & Extrusores"}, {"id": "MLA1932144774", "title": "Kit Hotend Cr-10s Pro / Cr-10s Pro V2 / Cr-10 Max", "stock": 2, "price": 35999.99, "url": "https://articulo.mercadolibre.com.ar/-MLA1932144774-", "img": "https://http2.mlstatic.com/D_NQ_NP_2X_1932144774-F.jpg", "cat": "Hotends & Extrusores"}, {"id": "MLA2092697074", "title": "Kit Hotend Completo Creality Ender 5 S1", "stock": 10, "price": 59999.99, "url": "https://articulo.mercadolibre.com.ar/-MLA2092697074-", "img": "https://http2.mlstatic.com/D_NQ_NP_2X_2092697074-F.jpg", "cat": "Hotends & Extrusores"}, {"id": "MLA3505913630", "title": "Bambu Lab A1 Series Hotend Bambu A1 Nozzle Acero Endurecido 0.4 Mm", "stock": 6, "price": 49999.99, "url": "https://articulo.mercadolibre.com.ar/-MLA3505913630-", "img": "https://http2.mlstatic.com/D_NQ_NP_2X_3505913630-F.jpg", "cat": "Hotends & Extrusores"}, {"id": "MLA1971350658", "title": "Kit Hotend Tipo Bambu Lab X1 Y P1 Series", "stock": 2, "price": 39999.99, "url": "https://articulo.mercadolibre.com.ar/-MLA1971350658-", "img": "https://http2.mlstatic.com/D_NQ_NP_2X_1971350658-F.jpg", "cat": "Hotends & Extrusores"}, {"id": "MLA1670540475", "title": "Kit Hotend Para Anycubic Kobra S1 / S1 Combo", "stock": 16, "price": 27999.99, "url": "https://articulo.mercadolibre.com.ar/-MLA1670540475-", "img": "https://http2.mlstatic.com/D_NQ_NP_2X_1670540475-F.jpg", "cat": "Hotends & Extrusores"}, {"id": "MLA1672630491", "title": "Kit Hotend Ender 3 V3 Se Creality Original", "stock": 9, "price": 39999.99, "url": "https://articulo.mercadolibre.com.ar/-MLA1672630491-", "img": "https://http2.mlstatic.com/D_NQ_NP_2X_1672630491-F.jpg", "cat": "Hotends & Extrusores"}, {"id": "MLA2861972712", "title": "Hotend Creality Ender-3 Neo / V2 Neo Original", "stock": 3, "price": 59999.99, "url": "https://articulo.mercadolibre.com.ar/-MLA2861972712-", "img": "https://http2.mlstatic.com/D_NQ_NP_2X_2861972712-F.jpg", "cat": "Hotends & Extrusores"}, {"id": "MLA1668020005", "title": "Hotend Bambu Lab A1 Original 0.4 ( 0.2 A 0.8mm )", "stock": 6, "price": 49999.99, "url": "https://articulo.mercadolibre.com.ar/-MLA1668020005-", "img": "https://http2.mlstatic.com/D_NQ_NP_2X_1668020005-F.jpg", "cat": "Hotends & Extrusores"}, {"id": "MLA1667877369", "title": "Hotend Bambu Lab A1 Original ( 0.2 A 0.8mm )", "stock": 2, "price": 49999.99, "url": "https://articulo.mercadolibre.com.ar/-MLA1667877369-", "img": "https://http2.mlstatic.com/D_NQ_NP_2X_1667877369-F.jpg", "cat": "Hotends & Extrusores"}, {"id": "MLA1971218012", "title": "Hotend Disipador De Aluminio Ender Series", "stock": 9, "price": 5199.99, "url": "https://articulo.mercadolibre.com.ar/-MLA1971218012-", "img": "https://http2.mlstatic.com/D_NQ_NP_2X_1971218012-F.jpg", "cat": "Hotends & Extrusores"}, {"id": "MLA2831552594", "title": "Hotend Bambu Lab A1 Original ( 0.2 A 0.8mm )", "stock": 5, "price": 49999.99, "url": "https://articulo.mercadolibre.com.ar/-MLA2831552594-", "img": "https://http2.mlstatic.com/D_NQ_NP_2X_2831552594-F.jpg", "cat": "Hotends & Extrusores"}, {"id": "MLA3505913636", "title": "Boquilla Bamboo Lab Hotend De Acero Endurecido De 0,4 Mm A 0,8 Mm, Voltaje De Funcionamiento A1 De 0,8 Mm", "stock": 2, "price": 49999.99, "url": "https://articulo.mercadolibre.com.ar/-MLA3505913636-", "img": "https://http2.mlstatic.com/D_NQ_NP_2X_3505913636-F.jpg", "cat": "Hotends & Extrusores"}];
-
-const gridEl = document.getElementById('prod-grid');
-const imgCache = {};
-const urlCache = {};
-
-function formatPrice(p){ return '$' + Math.round(p).toLocaleString('es-AR'); }
-function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-
-function productCard(p){
-  const inStock = p.stock > 0;
-  const img = imgCache[p.id] || p.img;
-  const href = urlCache[p.id] || p.url;
-  return `
-    <a class="prod-card" data-id="${p.id}" href="${href}" target="_blank" rel="noopener">
-      <div class="pc-img">
-        <img class="ml-img" data-item="${p.id}" src="${img}" alt="${escapeHtml(p.title)}" loading="lazy"
-             onerror="this.style.opacity=0.15;this.onerror=null;">
-        <span class="pc-stock ${inStock ? 'in' : 'out'}">${inStock ? 'STOCK' : 'AGOTADO'}</span>
-      </div>
-      <div class="pc-body">
-        <div class="pc-cat">${escapeHtml(p.cat)}</div>
-        <h4>${escapeHtml(p.title)}</h4>
-        <div class="pc-price">${formatPrice(p.price)}</div>
-        <div class="pc-go">Ver en Mercado Libre
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </div>
-      </div>
-    </a>`;
-}
-
-function renderGrid(){
-  gridEl.innerHTML = PRODUCTS.map(productCard).join('');
-}
-
-async function preloadMLData(){
-  try{
-    const res = await fetch('/api/ml-images');
-    if(!res.ok) return;
-    const data = await res.json();
-    Object.entries(data).forEach(([id,item]) => {
-      if(item.thumbnail) imgCache[id] = item.thumbnail;
-      if(item.permalink) urlCache[id] = item.permalink;
-    });
-  }catch(e){ return; }
-  document.querySelectorAll('.ml-img').forEach(img => {
-    const id = img.dataset.item;
-    if(imgCache[id]){ img.src = imgCache[id]; img.style.opacity = 1; }
-  });
-  document.querySelectorAll('.prod-card[data-id]').forEach(card => {
-    const id = card.dataset.id;
-    if(urlCache[id]) card.href = urlCache[id];
-  });
-}
-
-renderGrid();
-preloadMLData();
-</script>
 
 <script>
 (function(){

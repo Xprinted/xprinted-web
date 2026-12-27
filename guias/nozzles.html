@@ -257,6 +257,8 @@
   .mob-menu .mm-ml .ml-ico{width:21px;height:auto;}
   .mob-menu .mm-ml{display:flex;align-items:center;gap:10px;}
 </style>
+<link rel="stylesheet" href="/assets/xp.css">
+<script src="/assets/xp.js" defer></script>
 </head>
 <body>
 
@@ -651,6 +653,7 @@
         <a href="/catalogo.html">Catálogo</a>
         <a href="/comunidad.html">Comunidad</a>
         <a href="/faq.html">FAQ</a>
+        <a href="/mayoristas.html">Mayoristas</a>
         <a href="/contacto.html">Contacto</a>
         <a href="https://www.mercadolibre.com.ar/tienda/xprinted" target="_blank" rel="noopener">Mercado Libre</a>
       </div>
@@ -662,66 +665,6 @@
   </div>
 </footer>
 
-<script>
-// Catálogo completo (mismo dataset que la home).
-const PRODUCTS = [{"id": "MLA1932131292", "title": "5x Nozzle Boquilla Mk8 1.75mm M6 Ender Series", "stock": 142, "price": 4399.99, "url": "https://articulo.mercadolibre.com.ar/-MLA1932131292-", "img": "https://http2.mlstatic.com/D_NQ_NP_2X_1932131292-F.jpg", "cat": "Nozzles / Boquillas"}, {"id": "MLA1454538751", "title": "10x 0,4 Mm Pico Destapador Aguja Destapa Nozzle", "stock": 61, "price": 5499.99, "url": "https://articulo.mercadolibre.com.ar/-MLA1454538751-", "img": "https://http2.mlstatic.com/D_NQ_NP_2X_1454538751-F.jpg", "cat": "Nozzles / Boquillas"}, {"id": "MLA1932118458", "title": "3x Nozzle Boquilla Ender K1 / Max / V3 Ke", "stock": 18, "price": 9999.99, "url": "https://articulo.mercadolibre.com.ar/-MLA1932118458-", "img": "https://http2.mlstatic.com/D_NQ_NP_2X_1932118458-F.jpg", "cat": "Nozzles / Boquillas"}, {"id": "MLA1932067186", "title": "3x Nozzle Boquilla Ender V3 Se / Ender 7", "stock": 28, "price": 8999.99, "url": "https://articulo.mercadolibre.com.ar/-MLA1932067186-", "img": "https://http2.mlstatic.com/D_NQ_NP_2X_1932067186-F.jpg", "cat": "Nozzles / Boquillas"}, {"id": "MLA1970316862", "title": "Pico Nozzle Tipo Creality Unicorn 1.75mm", "stock": 22, "price": 14999.99, "url": "https://articulo.mercadolibre.com.ar/-MLA1970316862-", "img": "https://http2.mlstatic.com/D_NQ_NP_2X_1970316862-F.jpg", "cat": "Nozzles / Boquillas"}, {"id": "MLA2092522312", "title": "Pico Nozzle K2 Plus Unicorn 1.75mm", "stock": 19, "price": 14999.99, "url": "https://articulo.mercadolibre.com.ar/-MLA2092522312-", "img": "https://http2.mlstatic.com/D_NQ_NP_2X_2092522312-F.jpg", "cat": "Nozzles / Boquillas"}, {"id": "MLA1512049623", "title": "Pico Nozzle Anycubic Kobra 3 / Kobra S1", "stock": 22, "price": 4379.99, "url": "https://articulo.mercadolibre.com.ar/-MLA1512049623-", "img": "https://http2.mlstatic.com/D_NQ_NP_2X_1512049623-F.jpg", "cat": "Nozzles / Boquillas"}, {"id": "MLA1970304336", "title": "3x Pico Nozzle Ender 3 Neo / V2 Neo ( Cr6-se )", "stock": 13, "price": 6499.99, "url": "https://articulo.mercadolibre.com.ar/-MLA1970304336-", "img": "https://http2.mlstatic.com/D_NQ_NP_2X_1970304336-F.jpg", "cat": "Nozzles / Boquillas"}, {"id": "MLA1971177170", "title": "Nozzle De Acero 0.4mm Bambulab A1 / A1 Mini", "stock": 10, "price": 5799.99, "url": "https://articulo.mercadolibre.com.ar/-MLA1971177170-", "img": "https://http2.mlstatic.com/D_NQ_NP_2X_1971177170-F.jpg", "cat": "Nozzles / Boquillas"}, {"id": "MLA1486289341", "title": "Nozzle Teflonado 0.4mm Mk8 Ender 3", "stock": 27, "price": 3749.99, "url": "https://articulo.mercadolibre.com.ar/-MLA1486289341-", "img": "https://http2.mlstatic.com/D_NQ_NP_2X_1486289341-F.jpg", "cat": "Nozzles / Boquillas"}, {"id": "MLA1464731363", "title": "3x Nozzle De Acero 0.4mm Ender K1 / Max / V3 Ke", "stock": 13, "price": 18999.99, "url": "https://articulo.mercadolibre.com.ar/-MLA1464731363-", "img": "https://http2.mlstatic.com/D_NQ_NP_2X_1464731363-F.jpg", "cat": "Nozzles / Boquillas"}];
-
-const gridEl = document.getElementById('prod-grid');
-const imgCache = {};
-const urlCache = {};
-
-function formatPrice(p){ return '$' + Math.round(p).toLocaleString('es-AR'); }
-function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-
-function productCard(p){
-  const inStock = p.stock > 0;
-  const img = imgCache[p.id] || p.img;
-  const href = urlCache[p.id] || p.url;
-  return `
-    <a class="prod-card" data-id="${p.id}" href="${href}" target="_blank" rel="noopener">
-      <div class="pc-img">
-        <img class="ml-img" data-item="${p.id}" src="${img}" alt="${escapeHtml(p.title)}" loading="lazy"
-             onerror="this.style.opacity=0.15;this.onerror=null;">
-        <span class="pc-stock ${inStock ? 'in' : 'out'}">${inStock ? 'STOCK' : 'AGOTADO'}</span>
-      </div>
-      <div class="pc-body">
-        <div class="pc-cat">${escapeHtml(p.cat)}</div>
-        <h4>${escapeHtml(p.title)}</h4>
-        <div class="pc-price">${formatPrice(p.price)}</div>
-        <div class="pc-go">Ver en Mercado Libre
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </div>
-      </div>
-    </a>`;
-}
-
-function renderGrid(){
-  gridEl.innerHTML = PRODUCTS.map(productCard).join('');
-}
-
-async function preloadMLData(){
-  try{
-    const res = await fetch('/api/ml-images');
-    if(!res.ok) return;
-    const data = await res.json();
-    Object.entries(data).forEach(([id,item]) => {
-      if(item.thumbnail) imgCache[id] = item.thumbnail;
-      if(item.permalink) urlCache[id] = item.permalink;
-    });
-  }catch(e){ return; }
-  document.querySelectorAll('.ml-img').forEach(img => {
-    const id = img.dataset.item;
-    if(imgCache[id]){ img.src = imgCache[id]; img.style.opacity = 1; }
-  });
-  document.querySelectorAll('.prod-card[data-id]').forEach(card => {
-    const id = card.dataset.id;
-    if(urlCache[id]) card.href = urlCache[id];
-  });
-}
-
-renderGrid();
-preloadMLData();
-</script>
 
 <script>
 (function(){

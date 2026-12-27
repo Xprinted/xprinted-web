@@ -257,6 +257,8 @@
   .mob-menu .mm-ml .ml-ico{width:21px;height:auto;}
   .mob-menu .mm-ml{display:flex;align-items:center;gap:10px;}
 </style>
+<link rel="stylesheet" href="/assets/xp.css">
+<script src="/assets/xp.js" defer></script>
 </head>
 <body>
 
@@ -632,6 +634,7 @@
         <a href="/catalogo.html">Catálogo</a>
         <a href="/comunidad.html">Comunidad</a>
         <a href="/faq.html">FAQ</a>
+        <a href="/mayoristas.html">Mayoristas</a>
         <a href="/contacto.html">Contacto</a>
         <a href="https://www.mercadolibre.com.ar/tienda/xprinted" target="_blank" rel="noopener">Mercado Libre</a>
       </div>
@@ -643,66 +646,6 @@
   </div>
 </footer>
 
-<script>
-// Camas magnéticas — subconjunto del catálogo (mismos datos que la home).
-const PRODUCTS = [{"id": "MLA1477174795", "title": "Cama Base Magnetica Ender-3 V3 Se / V3 Ke / K1", "stock": 13, "price": 40999.99, "url": "https://articulo.mercadolibre.com.ar/-MLA1477174795-", "img": "https://http2.mlstatic.com/D_NQ_NP_2X_1477174795-F.jpg", "cat": "Camas magnéticas"}, {"id": "MLA1511655363", "title": "Cama Base Magnetica Peo + Pet Ender-3 V3 Se / K1", "stock": 7, "price": 34999.0, "url": "https://articulo.mercadolibre.com.ar/-MLA1511655363-", "img": "https://http2.mlstatic.com/D_NQ_NP_2X_1511655363-F.jpg", "cat": "Camas magnéticas"}, {"id": "MLA1932072966", "title": "Kit 4x Resorte Reforzado Para Cama Caliente  Xprinted", "stock": 9, "price": 4999.99, "url": "https://articulo.mercadolibre.com.ar/-MLA1932072966-", "img": "https://http2.mlstatic.com/D_NQ_NP_2X_1932072966-F.jpg", "cat": "Camas magnéticas"}, {"id": "MLA2200570536", "title": "Cama Base Magnetica Peo + Pet 235x235mm Ender", "stock": 31, "price": 34999.99, "url": "https://articulo.mercadolibre.com.ar/-MLA2200570536-", "img": "https://http2.mlstatic.com/D_NQ_NP_2X_2200570536-F.jpg", "cat": "Camas magnéticas"}, {"id": "MLA1463881427", "title": "Cama Magnetica 310x310mm Artillery Doble Cara", "stock": 5, "price": 69999.99, "url": "https://articulo.mercadolibre.com.ar/-MLA1463881427-", "img": "https://http2.mlstatic.com/D_NQ_NP_2X_1463881427-F.jpg", "cat": "Camas magnéticas"}, {"id": "MLA1468244793", "title": "Cama Base Magnetica Bambu Lab A1 Mini Doble Cara", "stock": 2, "price": 33000.0, "url": "https://articulo.mercadolibre.com.ar/-MLA1468244793-", "img": "https://http2.mlstatic.com/D_NQ_NP_2X_1468244793-F.jpg", "cat": "Camas magnéticas"}, {"id": "MLA2844147270", "title": "Base Magnética Flexible Ender-3 Creality Original", "stock": 14, "price": 36499.99, "url": "https://articulo.mercadolibre.com.ar/-MLA2844147270-", "img": "https://http2.mlstatic.com/D_NQ_NP_2X_2844147270-F.jpg", "cat": "Camas magnéticas"}, {"id": "MLA1970264684", "title": "Cama Plataforma De Vidrio Carborundum 235x235mm", "stock": 7, "price": 36999.99, "url": "https://articulo.mercadolibre.com.ar/-MLA1970264684-", "img": "https://http2.mlstatic.com/D_NQ_NP_2X_1970264684-F.jpg", "cat": "Camas magnéticas"}, {"id": "MLA1970251156", "title": "Cama Base Magnética Bambu A1 257x257mm Doble Cara", "stock": 2, "price": 49999.0, "url": "https://articulo.mercadolibre.com.ar/-MLA1970251156-", "img": "https://http2.mlstatic.com/D_NQ_NP_2X_1970251156-F.jpg", "cat": "Camas magnéticas"}, {"id": "MLA2200609462", "title": "Cama Base Magnetica 257x257mm Pey + Pey", "stock": 1, "price": 59999.99, "url": "https://articulo.mercadolibre.com.ar/-MLA2200609462-", "img": "https://http2.mlstatic.com/D_NQ_NP_2X_2200609462-F.jpg", "cat": "Camas magnéticas"}];
-
-const gridEl = document.getElementById('prod-grid');
-const imgCache = {};
-const urlCache = {};
-
-function formatPrice(p){ return '$' + Math.round(p).toLocaleString('es-AR'); }
-function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-
-function productCard(p){
-  const inStock = p.stock > 0;
-  const img = imgCache[p.id] || p.img;
-  const href = urlCache[p.id] || p.url;
-  return `
-    <a class="prod-card" data-id="${p.id}" href="${href}" target="_blank" rel="noopener">
-      <div class="pc-img">
-        <img class="ml-img" data-item="${p.id}" src="${img}" alt="${escapeHtml(p.title)}" loading="lazy"
-             onerror="this.style.opacity=0.15;this.onerror=null;">
-        <span class="pc-stock ${inStock ? 'in' : 'out'}">${inStock ? 'STOCK' : 'AGOTADO'}</span>
-      </div>
-      <div class="pc-body">
-        <div class="pc-cat">${escapeHtml(p.cat)}</div>
-        <h4>${escapeHtml(p.title)}</h4>
-        <div class="pc-price">${formatPrice(p.price)}</div>
-        <div class="pc-go">Ver en Mercado Libre
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </div>
-      </div>
-    </a>`;
-}
-
-function renderGrid(){
-  gridEl.innerHTML = PRODUCTS.map(productCard).join('');
-}
-
-async function preloadMLData(){
-  try{
-    const res = await fetch('/api/ml-images');
-    if(!res.ok) return;
-    const data = await res.json();
-    Object.entries(data).forEach(([id,item]) => {
-      if(item.thumbnail) imgCache[id] = item.thumbnail;
-      if(item.permalink) urlCache[id] = item.permalink;
-    });
-  }catch(e){ return; }
-  document.querySelectorAll('.ml-img').forEach(img => {
-    const id = img.dataset.item;
-    if(imgCache[id]){ img.src = imgCache[id]; img.style.opacity = 1; }
-  });
-  document.querySelectorAll('.prod-card[data-id]').forEach(card => {
-    const id = card.dataset.id;
-    if(urlCache[id]) card.href = urlCache[id];
-  });
-}
-
-renderGrid();
-preloadMLData();
-</script>
 
 <script>
 (function(){
