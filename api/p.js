@@ -192,7 +192,7 @@ export default async function handler(req, res) {
 <script type="application/ld+json">${JSON.stringify(crumbs).replace(/</g, '\\u003c')}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/xp.css"><script src="/assets/xp.js" defer></script>
+<link rel="stylesheet" href="/assets/xp.css?v=3"><script src="/assets/xp.js?v=3" defer></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZS864LCLVT"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}try{if(localStorage.getItem('xp_noga')!=='1'){gtag('js',new Date());gtag('config','G-ZS864LCLVT');}}catch(e){}</script>
 <style>

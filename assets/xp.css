@@ -88,5 +88,10 @@
 
 /* Menú: sin saltos de línea; el botón de impresora solo en pantallas muy anchas */
 .nav-links a{white-space:nowrap}
-@media(max-width:1640px){.xpp-navbtn{display:none!important}}
+.xpp-navbtn{display:none!important}
 .nav-cta{white-space:nowrap}
+/* Menú: el logo nunca se pisa con los links */
+nav{gap:18px}
+nav .logo{flex-shrink:0}
+.nav-links{gap:2px;min-width:0}
+.nav-links a{padding:8px 11px}
